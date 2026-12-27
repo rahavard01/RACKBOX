@@ -1,8 +1,8 @@
 # RACKBOX Support
 
-[Privacy policy](privacy.md) · [Report an issue](https://github.com/rahavard01/SERVERBOX/issues/new) · [Release history](https://github.com/rahavard01/SERVERBOX/releases)
+[Privacy policy](privacy.md) · [Report an issue](https://github.com/rahavard01/RACKBOX/issues/new) · [Release history](https://github.com/rahavard01/RACKBOX/releases)
 
-RACKBOX is the new name for SERVERBOX. The repository, Windows launcher, Android package identifier and some download names still use SERVERBOX to keep existing installations compatible.
+Use the RACKBOX installer or portable ZIP on Windows and the signed RACKBOX APK on Android. You can update in place and keep your saved servers. Older launchers and update clients still receive compatible downloads.
 
 ## Get connected
 
@@ -25,6 +25,6 @@ Email **[Rahavard01@gmail.com](mailto:Rahavard01@gmail.com)** with the subject �
 
 ### Public bug reports
 
-[Open a support request on GitHub](https://github.com/rahavard01/SERVERBOX/issues/new). Include the RACKBOX version shown in **About**, operating system, steps to reproduce and the expected result.
+[Open a support request on GitHub](https://github.com/rahavard01/RACKBOX/issues/new). Include the RACKBOX version shown in **About**, operating system, steps to reproduce and the expected result.
 
 > **GitHub issues are public.** Remove server addresses, usernames, keys, tokens, passwords, backup files and identifying screenshots. For a sensitive concern, use email.

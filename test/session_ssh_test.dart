@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/server.dart';
-import 'package:serverbox/terminal_connection.dart';
-import 'package:serverbox/terminal_session.dart';
+import 'package:rackbox/server.dart';
+import 'package:rackbox/terminal_connection.dart';
+import 'package:rackbox/terminal_session.dart';
 
 void main() {
   final env = Platform.environment;

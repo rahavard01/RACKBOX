@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'settings_section.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class ServerboxLogo extends StatelessWidget {
-  const ServerboxLogo({super.key,this.size=44});
+class RackboxLogo extends StatelessWidget {
+  const RackboxLogo({super.key,this.size=44});
   final double size;
   @override
   Widget build(BuildContext context)=>Semantics(label:'RACKBOX logo',image:true,child:SizedBox.square(dimension:size,child:CustomPaint(painter:_LogoPainter())));
@@ -33,7 +33,7 @@ class AboutPanel extends StatelessWidget {
   final bool showTitle;
   @override
   Widget build(BuildContext context){
-    const repo='https://rahavard01.github.io/SERVERBOX';
+    const repo='https://rahavard01.github.io/RACKBOX';
     Widget link(String title,IconData icon,String url,{String? address})=>ListTile(
       contentPadding:EdgeInsets.zero,leading:Icon(icon),title:Text(title),subtitle:address==null?null:Text(address),trailing:const Icon(Icons.open_in_new,size:18),
       onTap:()async{
@@ -41,7 +41,7 @@ class AboutPanel extends StatelessWidget {
         if(context.mounted)await showDialog<void>(context:context,builder:(ctx)=>AlertDialog(title:Text(title),content:SelectableText(address??url),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Close'))]));
       });
     final children=<Widget>[
-      const ListTile(contentPadding:EdgeInsets.zero,leading:ServerboxLogo(),title:Text('RACKBOX',style:TextStyle(fontWeight:FontWeight.w600)),subtitle:Text('Agentless SSH infrastructure workspace')),
+      const ListTile(contentPadding:EdgeInsets.zero,leading:RackboxLogo(),title:Text('RACKBOX',style:TextStyle(fontWeight:FontWeight.w600)),subtitle:Text('Agentless SSH infrastructure workspace')),
       const Divider(height:20),
       ListTile(contentPadding:EdgeInsets.zero,dense:true,title:const Text('Version'),trailing:Text(version)),
       ListTile(contentPadding:EdgeInsets.zero,dense:true,title:const Text('Platform'),trailing:Text(platform)),

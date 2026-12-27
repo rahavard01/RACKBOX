@@ -7,6 +7,7 @@
 #include <propsys.h>
 #include <propvarutil.h>
 #include <filesystem>
+#include <initializer_list>
 #include <string>
 #include <vector>
 
@@ -49,10 +50,12 @@ inline std::filesystem::path StableLauncher(const std::filesystem::path& exe) {
     return {};
   }
   if (root.empty()) return {};
-  const auto launcher = root / L"serverbox.exe";
-  std::error_code ec;
-  if (!std::filesystem::is_regular_file(launcher, ec) || ec) return {};
-  return launcher;
+  for (const auto* name : {L"RACKBOX.exe", L"serverbox.exe"}) {
+    std::error_code ec;
+    const auto launcher = root / name;
+    if (std::filesystem::is_regular_file(launcher, ec) && !ec) return launcher;
+  }
+  return {};
 }
 
 inline HRESULT WriteString(IPropertyStore* store, const PROPERTYKEY& key,
@@ -120,7 +123,7 @@ inline int CheckTaskbarIdentity(HINSTANCE instance) {
                      std::wstring(process_id) == kAppId;
   CoTaskMemFree(process_id);
   if (!id_ok) return 22;
-  HWND hwnd = CreateWindowExW(0, L"STATIC", L"SERVERBOX taskbar check",
+  HWND hwnd = CreateWindowExW(0, L"STATIC", L"RACKBOX taskbar check",
       WS_OVERLAPPEDWINDOW, 0, 0, 100, 100, nullptr, nullptr, instance, nullptr);
   if (!hwnd) return 23;
   bool ok = ApplyWindowIdentity(hwnd, launcher);

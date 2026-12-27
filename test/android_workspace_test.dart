@@ -4,16 +4,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:xterm/xterm.dart';
-import 'package:serverbox/main.dart';
-import 'package:serverbox/server_status.dart';
-import 'package:serverbox/anchored_select.dart';
-import 'package:serverbox/preferences.dart';
-import 'package:serverbox/mobile_terminal.dart';
-import 'package:serverbox/profile_transfer.dart';
-import 'package:serverbox/metrics.dart';
-import 'package:serverbox/server.dart';
-import 'package:serverbox/about.dart';
-import 'package:serverbox/mobile_page_header.dart';
+import 'package:rackbox/main.dart';
+import 'package:rackbox/server_status.dart';
+import 'package:rackbox/anchored_select.dart';
+import 'package:rackbox/preferences.dart';
+import 'package:rackbox/mobile_terminal.dart';
+import 'package:rackbox/profile_transfer.dart';
+import 'package:rackbox/metrics.dart';
+import 'package:rackbox/server.dart';
+import 'package:rackbox/about.dart';
+import 'package:rackbox/mobile_page_header.dart';
 
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -281,7 +281,7 @@ void main(){
       await tester.tap(find.text('About').hitTestable());await tester.pumpAndSettle();
       expect(find.text('RACKBOX'),findsOneWidget);
       expect(find.text(appVersion),findsOneWidget);
-      expect(find.byType(ServerboxLogo),findsOneWidget);
+      expect(find.byType(RackboxLogo),findsOneWidget);
       expect(find.text('Android'),findsOneWidget);
       expect(find.text('GitHub repository'),findsNothing);
       await tester.tap(find.byTooltip('Back'));await tester.pumpAndSettle();
@@ -335,7 +335,7 @@ void main(){
     expect(panel,findsOneWidget);
     expect(tester.widget<AboutPanel>(panel).platform,'Windows');
     expect(find.text('GitHub repository'),findsNothing);
-    final logo=find.byType(ServerboxLogo);
+    final logo=find.byType(RackboxLogo);
     final title=find.descendant(of:panel,matching:find.text('RACKBOX'));
     expect(tester.getTopLeft(logo).dx,lessThan(tester.getTopLeft(title).dx));
     expect(tester.takeException(),isNull);

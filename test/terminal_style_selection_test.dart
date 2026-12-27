@@ -4,8 +4,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/mobile_terminal.dart';
-import 'package:serverbox/terminal.dart';
+import 'package:rackbox/mobile_terminal.dart';
+import 'package:rackbox/terminal.dart';
 import 'package:xterm/xterm.dart';
 
 const pasteOn = '\x1b[?2004h', pasteOff = '\x1b[?2004l';

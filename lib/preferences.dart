@@ -126,9 +126,9 @@ class _WindowsUpdatePanelState extends State<WindowsUpdatePanel>{
     setState((){checking=true;state='checking';message='Checking for updates…';});
     final client=HttpClient()..connectionTimeout=const Duration(seconds:8);
     try{
-      final req=await client.getUrl(Uri.https('api.github.com','/repos/rahavard01/SERVERBOX/releases/latest')).timeout(const Duration(seconds:10));
+      final req=await client.getUrl(Uri.https('api.github.com','/repositories/1484850550/releases/latest')).timeout(const Duration(seconds:10));
       req.followRedirects=false;
-      req.headers.set('User-Agent','SERVERBOX');
+      req.headers.set('User-Agent','RACKBOX');
       final res=await req.close().timeout(const Duration(seconds:10));
       if(res.statusCode!=200)throw StateError('HTTP ${res.statusCode}');
       final body=await res.transform(utf8.decoder).join().timeout(const Duration(seconds:10));

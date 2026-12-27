@@ -1,4 +1,4 @@
-name: Windows release
+name: RACKBOX Windows release
 on:
   push:
     paths-ignore: ['docs/**', 'README.md', 'scripts/site.py', '.github/workflows/pages.yml', 'native/apple/**', 'scripts/apple.py', 'scripts/configure_apple.rb', '.github/workflows/apple.yml', '.github/workflows/review.yml']
@@ -55,42 +55,54 @@ jobs:
           Push-Location launcher
           go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -ico ../windows/runner/resources/app_icon.ico -o icon_windows_amd64.syso
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          go build -trimpath -ldflags="-H windowsgui -s -w" -o ../package/portable/serverbox.exe .
+          go build -trimpath -ldflags="-H windowsgui -s -w" -o ../package/portable/RACKBOX.exe .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Pop-Location
-          python scripts/package_zip.py package/portable/app dist/SERVERBOX-Update-x64.zip
+          python scripts/package_zip.py package/portable/app dist/RACKBOX-Update-x64.zip
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python scripts/package_zip.py package/portable dist/SERVERBOX-Portable-x64.zip
+          Copy-Item dist/RACKBOX-Update-x64.zip dist/SERVERBOX-Update-x64.zip
+          python scripts/package_zip.py package/portable dist/RACKBOX-Portable-x64.zip
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify Windows taskbar relaunch metadata for installed and updated bundles
         shell: pwsh
         run: |
           $root = (Resolve-Path package/portable).Path
-          $env:SERVERBOX_EXPECTED_LAUNCHER = Join-Path $root 'serverbox.exe'
           $baseline = Join-Path $root 'app'
           $versioned = Join-Path $root '.serverbox-update/versions/${{ steps.version.outputs.value }}'
           try {
             New-Item -ItemType Directory -Force $versioned | Out-Null
             Copy-Item "$baseline/*" $versioned -Recurse -Force
-            foreach ($dir in @($baseline, $versioned)) {
-              $process = Start-Process -FilePath (Join-Path $dir 'serverbox.exe') -ArgumentList '--serverbox-taskbar-check' -WorkingDirectory $dir -PassThru
-              if (!$process.WaitForExit(30000)) {
-                Stop-Process -Id $process.Id -Force
-                throw "Taskbar metadata check timed out: $dir"
+            foreach ($launcher in @('RACKBOX.exe','serverbox.exe')) {
+              if ($launcher -eq 'serverbox.exe') {
+                Rename-Item (Join-Path $root 'RACKBOX.exe') $launcher
               }
-              if ($process.ExitCode -ne 0) {
-                throw "Taskbar metadata check failed: $dir (exit $($process.ExitCode))"
+              $env:SERVERBOX_EXPECTED_LAUNCHER = Join-Path $root $launcher
+              foreach ($dir in @($baseline, $versioned)) {
+                $process = Start-Process -FilePath (Join-Path $dir 'serverbox.exe') -ArgumentList '--serverbox-taskbar-check' -WorkingDirectory $dir -PassThru
+                if (!$process.WaitForExit(30000)) {
+                  Stop-Process -Id $process.Id -Force
+                  throw "Taskbar metadata check timed out: $dir"
+                }
+                if ($process.ExitCode -ne 0) {
+                  throw "Taskbar metadata check failed: $dir (exit $($process.ExitCode))"
+                }
               }
             }
           } finally {
+            if (Test-Path (Join-Path $root 'serverbox.exe')) {
+              Rename-Item (Join-Path $root 'serverbox.exe') 'RACKBOX.exe'
+            }
             Remove-Item (Join-Path $root '.serverbox-update') -Recurse -Force -ErrorAction SilentlyContinue
             Remove-Item Env:SERVERBOX_EXPECTED_LAUNCHER -ErrorAction SilentlyContinue
+          }
+          if (!(Test-Path (Join-Path $root 'RACKBOX.exe') -PathType Leaf)) {
+            throw 'Missing RACKBOX launcher before packaging'
           }
       - name: Validate release update bundle
         working-directory: launcher
         shell: pwsh
         run: |
-          $env:SERVERBOX_TEST_PACKAGE = (Resolve-Path ../dist/SERVERBOX-Update-x64.zip).Path
+          $env:SERVERBOX_TEST_PACKAGE = (Resolve-Path ../dist/RACKBOX-Update-x64.zip).Path
           $env:SERVERBOX_TEST_VERSION = '${{ steps.version.outputs.value }}'
           go test -v -count=1 ./...
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -112,7 +124,7 @@ jobs:
           } | Set-Content dist/SHA256SUMS.txt -Encoding utf8NoBOM
       - uses: actions/upload-artifact@v4
         with:
-          name: SERVERBOX-release-files
+          name: RACKBOX-release-files
           path: dist/
           if-no-files-found: error
   publish:
@@ -124,7 +136,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: SERVERBOX-release-files
+          name: RACKBOX-release-files
           path: dist
       - name: Publish new regular release
         env:
@@ -142,4 +154,4 @@ jobs:
           fi
           cd dist
           sha256sum --check SHA256SUMS.txt
-          gh release create "$tag" SERVERBOX-Setup-x64.exe SERVERBOX-Portable-x64.zip SERVERBOX-Update-x64.zip SHA256SUMS.txt --target "$TARGET" --title "RACKBOX $tag" --latest --notes "Windows x64. Native automatic updates activate on next launch. RACKBOX 0.4.0 adds optional app lock, preview privacy and support links. Native update behavior and encrypted backup compatibility remain unchanged. Android and Windows use the same application version. All previous workspace and updater improvements are included. Existing 0.2.1 and later launcher installations update in place; install the new Setup if you want to refresh the original launcher and shortcut icons. Installer and binaries are unsigned; HTTPS GitHub origin and SHA-256 integrity are verified."
+          gh release create "$tag" RACKBOX-Setup-x64.exe RACKBOX-Portable-x64.zip RACKBOX-Update-x64.zip "SERVERBOX-Update-x64.zip#RACKBOX update for earlier launchers" SHA256SUMS.txt --target "$TARGET" --title "RACKBOX $tag" --latest --notes "Download RACKBOX-Setup-x64.exe for Windows or extract RACKBOX-Portable-x64.zip and run RACKBOX.exe. Existing installations can update automatically. The two update archives are identical for compatibility with earlier launchers. The Windows binaries are unsigned."

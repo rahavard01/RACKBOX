@@ -3,11 +3,11 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/server.dart';
-import 'package:serverbox/forwarding.dart';
-import 'package:serverbox/processes.dart';
-import 'package:serverbox/metric_details.dart';
-import 'package:serverbox/terminal.dart';
+import 'package:rackbox/server.dart';
+import 'package:rackbox/forwarding.dart';
+import 'package:rackbox/processes.dart';
+import 'package:rackbox/metric_details.dart';
+import 'package:rackbox/terminal.dart';
 
 void main() {
   final env = Platform.environment;

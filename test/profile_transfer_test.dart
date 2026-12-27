@@ -2,8 +2,8 @@ import 'dart:io';
 import 'dart:isolate';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/profile_transfer.dart';
-import 'package:serverbox/server.dart';
+import 'package:rackbox/profile_transfer.dart';
+import 'package:rackbox/server.dart';
 
 final profile=Server(id:'test',name:'Test profile',host:'192.0.2.9',port:2222,user:'test',password:'example-only',group:'Lab',privateKey:'test-private-key',passphrase:'test-passphrase');
 

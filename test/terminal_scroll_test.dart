@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/mobile_terminal.dart';
+import 'package:rackbox/mobile_terminal.dart';
 
 void main() {
   test(

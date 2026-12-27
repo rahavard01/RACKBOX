@@ -4,9 +4,9 @@ import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/terminal.dart';
-import 'package:serverbox/terminal_connection.dart';
-import 'package:serverbox/server.dart';
+import 'package:rackbox/terminal.dart';
+import 'package:rackbox/terminal_connection.dart';
+import 'package:rackbox/server.dart';
 import 'package:xterm/xterm.dart';
 
 class TestShell extends Fake implements SSHSession {

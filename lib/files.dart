@@ -147,7 +147,7 @@ class _FileWorkspaceState extends State<FileWorkspace> {
     if(Platform.isAndroid||Platform.isIOS){
       await task((c) async {
         if(item.filename.isEmpty||item.filename=='.'||item.filename=='..'||item.filename.contains('/')||item.filename.contains('\\'))throw const FormatException('Invalid file name');
-        final dir=await Directory.systemTemp.createTemp('serverbox-download-');
+        final dir=await Directory.systemTemp.createTemp('rackbox-download-');
         final local=File('${dir.path}/${Platform.isIOS?item.filename:'download'}');
         try{
           final remote=await c.open(join(item.filename));

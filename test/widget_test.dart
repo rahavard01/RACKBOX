@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/main.dart';
-import 'package:serverbox/server.dart';
+import 'package:rackbox/main.dart';
+import 'package:rackbox/server.dart';
 
 void main() {
   testWidgets('A new server displays no fabricated metrics', (tester) async {

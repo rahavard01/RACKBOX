@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/terminal_login.dart';
+import 'package:rackbox/terminal_login.dart';
 
 void main() {
   test('authentication banner is bounded to text, never shell syntax', () {

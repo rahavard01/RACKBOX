@@ -111,7 +111,7 @@ class _ProfileTransferState extends State<ProfileTransfer>{
   TransferResult result=TransferResult.cancelled;
   void report(TransferResult status,String text){if(mounted)setState((){result=status;message=text;});}
   void stage(String value){if(mounted)setState(()=>progress=value);}
-  void logFailure(String step,Object error){developer.log('Profile transfer failed at '+step+' ('+error.runtimeType.toString()+')',name:'SERVERBOX.profile_transfer');}
+  void logFailure(String step,Object error){developer.log('Profile transfer failed at '+step+' ('+error.runtimeType.toString()+')',name:'RACKBOX.profile_transfer');}
   Future<String?> password(bool exporting)async{
     final ctrl=TextEditingController(),confirm=TextEditingController();
     final form=GlobalKey<FormState>();
@@ -147,7 +147,7 @@ class _ProfileTransferState extends State<ProfileTransfer>{
       if(!mounted)return;
       step='save';stage('Saving encrypted backup…');
       if(Platform.isAndroid||Platform.isIOS){
-        final dir=await Directory.systemTemp.createTemp('serverbox-export-');
+        final dir=await Directory.systemTemp.createTemp('rackbox-export-');
         try{
           final file=await File('${dir.path}/$profileBackupName').writeAsBytes(bytes,flush:true);
           final ok=Platform.isIOS?await const MethodChannel('rackbox/device').invokeMethod<bool>('export',file.path):await const MethodChannel('com.serverbox.serverbox/files').invokeMethod<bool>('save',{'path':file.path,'name':profileBackupName});

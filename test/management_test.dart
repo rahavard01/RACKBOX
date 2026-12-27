@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/management.dart';
+import 'package:rackbox/management.dart';
 
 void main() {
   test('shell arguments remain quoted', () {

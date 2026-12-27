@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/mobile_terminal.dart';
+import 'package:rackbox/mobile_terminal.dart';
 import 'package:xterm/xterm.dart';
 
 const on = '\x1b[?2004h', off = '\x1b[?2004l';

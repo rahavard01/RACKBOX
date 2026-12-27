@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/connection_panel.dart';
-import 'package:serverbox/terminal_connection.dart';
-import 'package:serverbox/terminal_surface.dart';
+import 'package:rackbox/connection_panel.dart';
+import 'package:rackbox/terminal_connection.dart';
+import 'package:rackbox/terminal_surface.dart';
 import 'package:xterm/xterm.dart';
 import 'terminal_session_test.dart';
 

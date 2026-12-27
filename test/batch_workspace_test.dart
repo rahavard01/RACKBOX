@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/batch.dart';
-import 'package:serverbox/metrics.dart';
-import 'package:serverbox/scripts.dart';
-import 'package:serverbox/server.dart';
-import 'package:serverbox/server_selection_tile.dart';
+import 'package:rackbox/batch.dart';
+import 'package:rackbox/metrics.dart';
+import 'package:rackbox/scripts.dart';
+import 'package:rackbox/server.dart';
+import 'package:rackbox/server_selection_tile.dart';
 
 void main(){
   testWidgets('batch uses the SSH picker cards inline and preserves multiple selection in both layouts and themes',(tester)async{

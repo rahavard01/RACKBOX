@@ -1,5 +1,5 @@
-"""Create SERVERBOX's rounded Windows icon, in the MONEYBOX desktop style.
-Transparent corners, original SERVERBOX blue/navy palette and server glyph.
+"""Create RACKBOX's rounded Windows icon, in the MONEYBOX desktop style.
+Transparent corners, original RACKBOX blue/navy palette and server glyph.
 Standard library only; output contains seven DPI sizes.
 """
 import math

@@ -2,19 +2,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
-import 'package:serverbox/anchored_select.dart';
+import 'package:rackbox/anchored_select.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/main.dart';
-import 'package:serverbox/details.dart';
-import 'package:serverbox/forwarding.dart';
-import 'package:serverbox/server.dart';
-import 'package:serverbox/metrics.dart';
-import 'package:serverbox/preferences.dart';
-import 'package:serverbox/scripts.dart';
-import 'package:serverbox/processes.dart';
+import 'package:rackbox/main.dart';
+import 'package:rackbox/details.dart';
+import 'package:rackbox/forwarding.dart';
+import 'package:rackbox/server.dart';
+import 'package:rackbox/metrics.dart';
+import 'package:rackbox/preferences.dart';
+import 'package:rackbox/scripts.dart';
+import 'package:rackbox/processes.dart';
 import 'package:xterm/xterm.dart';
-import 'package:serverbox/terminal.dart';
+import 'package:rackbox/terminal.dart';
 
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -63,7 +63,7 @@ void main(){
   testWidgets('main navigation works with no servers at compact size and both themes',(tester)async{
     await tester.binding.setSurfaceSize(const Size(1000,620));
     final prefs=Preferences();
-    await tester.pumpWidget(ServerBox(preferences:prefs));
+    await tester.pumpWidget(RackBox(preferences:prefs));
     await tester.pumpAndSettle();
     expect(find.text('Connect your first server'),findsOneWidget);
     expect(find.text('Search servers'),findsOneWidget);
@@ -228,7 +228,7 @@ void main(){
     final prefs=Preferences();
     for(final mode in [ThemeMode.light,ThemeMode.dark]){
       prefs.theme=mode;
-      await tester.pumpWidget(ServerBox(key:ValueKey(mode),preferences:prefs));
+      await tester.pumpWidget(RackBox(key:ValueKey(mode),preferences:prefs));
       await tester.pumpAndSettle();
       final add=find.text('Add server');
       expect(add,findsOneWidget);
@@ -307,7 +307,7 @@ void main(){
     final prefs=Preferences();
     for(final mode in [ThemeMode.light,ThemeMode.dark]){
       prefs.theme=mode;
-      await tester.pumpWidget(ServerBox(key:ValueKey(mode),preferences:prefs));
+      await tester.pumpWidget(RackBox(key:ValueKey(mode),preferences:prefs));
       await tester.pumpAndSettle();
       final brightness=mode==ThemeMode.dark?Brightness.dark:Brightness.light;
       for(final entry in {'Total servers':OverviewTint.blue,'Online':OverviewTint.green,'Unreachable':OverviewTint.orange}.entries){

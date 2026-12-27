@@ -1,7 +1,7 @@
-name: serverbox
+name: rackbox
 description: Agentless server monitoring for iOS, macOS, Windows and Android.
 publish_to: none
-version: 0.4.0+42
+version: 0.4.1+43
 environment:
   sdk: '>=3.9.0 <4.0.0'
 dependencies:

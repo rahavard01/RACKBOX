@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:serverbox/metrics.dart';
+import 'package:rackbox/metrics.dart';
 
 void main() {
   test('parses counters and calculates deltas without fake first sample', () {

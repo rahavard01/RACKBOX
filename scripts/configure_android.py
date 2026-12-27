@@ -125,7 +125,7 @@ tree.write(path, encoding="utf-8", xml_declaration=True)
 xml = main / "res/xml"
 xml.mkdir(parents=True, exist_ok=True)
 (xml / "serverbox_update_paths.xml").write_text('<paths xmlns:android="http://schemas.android.com/apk/res/android"><cache-path name="apkupdate" path="serverbox-apk/" /></paths>', encoding="utf-8")
-# Use a distinct signing key for SERVERBOX releases. The build workflow signs
+# Use a distinct signing key for RACKBOX releases. The build workflow signs
 # and verifies the APK after Flutter produces it; debug builds remain debug.
 gradle = app / "build.gradle.kts"
 s = gradle.read_text(encoding="utf-8")

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:serverbox/main.dart';
-import 'package:serverbox/preferences.dart';
-import 'package:serverbox/about.dart';
-import 'package:serverbox/android_update.dart';
-import 'package:serverbox/profile_transfer.dart';
+import 'package:rackbox/main.dart';
+import 'package:rackbox/preferences.dart';
+import 'package:rackbox/about.dart';
+import 'package:rackbox/android_update.dart';
+import 'package:rackbox/profile_transfer.dart';
 
 void main(){
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -43,7 +43,7 @@ void main(){
       expect(find.text('Check for updates'),findsOneWidget);
       await open('About');
       expect(find.byType(AboutPanel),findsOneWidget);
-      expect(find.byType(ServerboxLogo),findsOneWidget);
+      expect(find.byType(RackboxLogo),findsOneWidget);
       expect(find.text('Windows'),findsOneWidget);
       expect(find.text('GitHub repository'),findsNothing);
       expect(tester.takeException(),isNull);

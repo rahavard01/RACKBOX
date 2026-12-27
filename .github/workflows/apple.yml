@@ -32,7 +32,7 @@ jobs:
         run: |
           xcodebuild -version
           xcrun simctl list devices available | head -60
-          flutter create --no-pub --platforms="$TARGET_OS" --project-name serverbox --org com.rahavard01 .
+          flutter create --no-pub --platforms="$TARGET_OS" --project-name rackbox --org com.rahavard01 .
           python3 -m venv "$RUNNER_TEMP/icons"
           "$RUNNER_TEMP/icons/bin/pip" install Pillow
           ruby -rxcodeproj -e 'puts Xcodeproj::VERSION' || gem install xcodeproj --no-document

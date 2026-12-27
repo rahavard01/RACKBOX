@@ -2,12 +2,12 @@ import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:serverbox/device_security.dart';
-import 'package:serverbox/main.dart' hide main;
-import 'package:serverbox/metrics.dart';
-import 'package:serverbox/preferences.dart';
-import 'package:serverbox/server.dart';
-import 'package:serverbox/widget_cards.dart';
+import 'package:rackbox/device_security.dart';
+import 'package:rackbox/main.dart' hide main;
+import 'package:rackbox/metrics.dart';
+import 'package:rackbox/preferences.dart';
+import 'package:rackbox/server.dart';
+import 'package:rackbox/widget_cards.dart';
 
 class DemoServer extends Server {
   DemoServer(int i):super(id:'demo$i',name:['Atlas','Orion','Vega','Polaris'][i],host:'192.0.2.${10+i}',port:22,user:'admin',password:'',group:i<2?'Production':'Testing'){

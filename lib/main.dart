@@ -55,7 +55,7 @@ Future<void> main() async {
       await windowManager.focus();
     });
   }
-  runApp(ServerBox(preferences:prefs));
+  runApp(RackBox(preferences:prefs));
   if(deviceSecurity.locked&&!deviceSecurity.unavailable){
     WidgetsBinding.instance.addPostFrameCallback((_)=>unawaited(acknowledgeHealthyStartup()));
   }
@@ -104,7 +104,7 @@ class WindowChrome extends StatelessWidget {
   );
 }
 
-const appVersion = String.fromEnvironment('SERVERBOX_VERSION', defaultValue: '0.4.0');
+const appVersion = String.fromEnvironment('SERVERBOX_VERSION', defaultValue: '0.4.1');
 bool _healthAcknowledged = false;
 Future<void> acknowledgeHealthyStartup() async {
   if (_healthAcknowledged || !Platform.isWindows ||
@@ -158,13 +158,13 @@ LinearGradient overviewGradient(Brightness brightness, OverviewTint tint) {
   );
 }
 
-class ServerBox extends StatefulWidget {
-  const ServerBox({super.key,this.preferences});
+class RackBox extends StatefulWidget {
+  const RackBox({super.key,this.preferences});
   final Preferences? preferences;
   @override
-  State<ServerBox> createState()=>_ServerBoxState();
+  State<RackBox> createState()=>_RackBoxState();
 }
-class _ServerBoxState extends State<ServerBox> with WindowListener {
+class _RackBoxState extends State<RackBox> with WindowListener {
   late final Preferences prefs=widget.preferences??Preferences();
   Timer? saveTimer;
   @override
@@ -230,7 +230,7 @@ class _ServerBoxState extends State<ServerBox> with WindowListener {
     home:Dashboard(preferences:prefs,mobile:Platform.isAndroid||applePhone));
 }
 
-ThemeData rackTheme(Brightness brightness)=>_ServerBoxState.theme(brightness);
+ThemeData rackTheme(Brightness brightness)=>_RackBoxState.theme(brightness);
 bool get applePhone => defaultTargetPlatform==TargetPlatform.iOS;
 bool get appleDesktop => defaultTargetPlatform==TargetPlatform.macOS;
 

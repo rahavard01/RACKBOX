@@ -1,4 +1,4 @@
-name: Android build
+name: RACKBOX Android build
 on:
   push:
     paths-ignore: ['docs/**', 'README.md', 'scripts/site.py', '.github/workflows/pages.yml', 'native/apple/**', 'scripts/apple.py', 'scripts/configure_apple.rb', '.github/workflows/apple.yml', '.github/workflows/review.yml']
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
-      PUBLISH_ANDROID: ${{ github.repository == 'rahavard01/SERVERBOX' && github.ref == 'refs/heads/main' && (inputs.publish == true || vars.SERVERBOX_ANDROID_RELEASES_ENABLED == 'true') }}
+      PUBLISH_ANDROID: ${{ github.repository_id == '1484850550' && github.repository_owner == 'rahavard01' && github.ref == 'refs/heads/main' && (inputs.publish == true || vars.SERVERBOX_ANDROID_RELEASES_ENABLED == 'true') }}
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
@@ -55,7 +55,7 @@ jobs:
         if: env.PUBLISH_ANDROID != 'true' && (github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
         with:
-          name: SERVERBOX-Android-test
+          name: RACKBOX-Android-test
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
       - name: Build native release
@@ -92,8 +92,8 @@ jobs:
           done < <(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -Vr)
           test -n "$tools" || { echo "::error::Android signing tools not found"; exit 1; }
           mkdir -p dist
-          "$tools/apksigner" sign --ks "$key" --ks-type PKCS12 --ks-key-alias serverbox --ks-pass env:SIGN_PASSWORD --key-pass env:SIGN_PASSWORD --out dist/SERVERBOX-Android.apk build/app/outputs/flutter-apk/app-release.apk
-          "$tools/apksigner" verify --verbose --print-certs dist/SERVERBOX-Android.apk > dist/verify.txt
+          "$tools/apksigner" sign --ks "$key" --ks-type PKCS12 --ks-key-alias serverbox --ks-pass env:SIGN_PASSWORD --key-pass env:SIGN_PASSWORD --out dist/RACKBOX-Android.apk build/app/outputs/flutter-apk/app-release.apk
+          "$tools/apksigner" verify --verbose --print-certs dist/RACKBOX-Android.apk > dist/verify.txt
           python3 - <<'PY'
           import os,pathlib,re
           report=pathlib.Path('dist/verify.txt').read_text(encoding='utf-8')
@@ -107,7 +107,7 @@ jobs:
           PY
           rm dist/verify.txt
           echo "APK signature verified."
-          "$tools/aapt2" dump badging dist/SERVERBOX-Android.apk > dist/badging.txt
+          "$tools/aapt2" dump badging dist/RACKBOX-Android.apk > dist/badging.txt
           python3 - <<'PY'
           import pathlib,re
           text=pathlib.Path('dist/badging.txt').read_text(encoding='utf-8')
@@ -120,21 +120,23 @@ jobs:
           pathlib.Path('dist/badging.txt').unlink()
           PY
           python3 - <<'PY'
-          import hashlib,json,pathlib,os
-          apk=pathlib.Path('dist/SERVERBOX-Android.apk')
+          import hashlib,json,pathlib,os,shutil
+          apk=pathlib.Path('dist/RACKBOX-Android.apk')
+          shutil.copyfile(apk,apk.with_name('SERVERBOX-Android.apk'))
           version='${{ steps.version.outputs.version }}'
           tag='android-v'+version
           metadata={'version':version,'versionCode':int('${{ steps.version.outputs.code }}'),'tag':tag,
-                    'url':'https://github.com/rahavard01/SERVERBOX/releases/download/'+tag+'/'+apk.name,
+                    'url':'https://github.com/rahavard01/SERVERBOX/releases/download/'+tag+'/SERVERBOX-Android.apk',
+                    'rackboxUrl':'https://github.com/'+os.environ['GITHUB_REPOSITORY']+'/releases/download/'+tag+'/'+apk.name,
                     'size':apk.stat().st_size,'sha256':hashlib.file_digest(apk.open('rb'),'sha256').hexdigest()}
           pathlib.Path('dist/android-update.json').write_text(json.dumps(metadata,separators=(',',':')),encoding='utf-8')
           pathlib.Path('dist/ANDROID-CERT-SHA256.txt').write_text(os.environ['CERT_PIN']+'\n')
           PY
-          (cd dist && sha256sum SERVERBOX-Android.apk android-update.json ANDROID-CERT-SHA256.txt > SHA256SUMS.txt)
+          (cd dist && sha256sum RACKBOX-Android.apk SERVERBOX-Android.apk android-update.json ANDROID-CERT-SHA256.txt > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         if: env.PUBLISH_ANDROID == 'true'
         with:
-          name: SERVERBOX-Android-release
+          name: RACKBOX-Android-release
           path: dist/
           if-no-files-found: error
   windows-regression:
@@ -154,14 +156,14 @@ jobs:
     uses: ./.github/workflows/ssh-integration.yml
   publish:
     needs: [android, windows-regression, ssh]
-    if: github.repository == 'rahavard01/SERVERBOX' && github.ref == 'refs/heads/main' && (inputs.publish == true || vars.SERVERBOX_ANDROID_RELEASES_ENABLED == 'true')
+    if: github.repository_id == '1484850550' && github.repository_owner == 'rahavard01' && github.ref == 'refs/heads/main' && (inputs.publish == true || vars.SERVERBOX_ANDROID_RELEASES_ENABLED == 'true')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: SERVERBOX-Android-release
+          name: RACKBOX-Android-release
           path: dist
       - name: Publish independent Android release without changing Windows latest
         env:
@@ -178,4 +180,4 @@ jobs:
             echo "Existing release remains immutable."
             exit 0
           fi
-          gh release create "$TAG" SERVERBOX-Android.apk android-update.json ANDROID-CERT-SHA256.txt SHA256SUMS.txt --target "$TARGET" --title "RACKBOX Android $TAG" --latest=false --notes "Native signed APK. Install in place over the previous official APK. Updates are verified and installed only after user approval."
+          gh release create "$TAG" RACKBOX-Android.apk "SERVERBOX-Android.apk#RACKBOX update for earlier Android versions" android-update.json ANDROID-CERT-SHA256.txt SHA256SUMS.txt --target "$TARGET" --title "RACKBOX Android $TAG" --latest=false --notes "Download RACKBOX-Android.apk. Both APK files are identical and signed with the same key. Install in place over the previous official APK. Updates are verified and installed only after user approval."

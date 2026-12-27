@@ -1,4 +1,4 @@
-name: Workspace captures
+name: RACKBOX workspace captures
 on:
   push:
     branches: [feature/rackbox-review]
@@ -35,7 +35,7 @@ jobs:
       - name: Prepare Apple targets
         if: runner.os == 'macOS'
         run: |
-          flutter create --no-pub --platforms="$TARGET_OS" --project-name serverbox --org com.rahavard01 .
+          flutter create --no-pub --platforms="$TARGET_OS" --project-name rackbox --org com.rahavard01 .
           python3 -m venv "$RUNNER_TEMP/icons"
           "$RUNNER_TEMP/icons/bin/pip" install Pillow
           ruby -rxcodeproj -e 'puts Xcodeproj::VERSION' || gem install xcodeproj --no-document

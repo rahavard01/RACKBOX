@@ -21,8 +21,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import javax.net.ssl.HttpsURLConnection;
 
 public final class ServerboxApkUpdate {
-  private static final String REPO="https://github.com/rahavard01/SERVERBOX/releases/download/";
-  private static final String API="https://api.github.com/repos/rahavard01/SERVERBOX/releases?per_page=50";
+  private static final String REPO="https://github.com/rahavard01/RACKBOX/releases/download/";
+  private static final String API="https://api.github.com/repositories/1484850550/releases?per_page=50";
   private static final long MAX_APK=256L*1024*1024;
   private final Activity activity;
   private final File dir, apk, metadata;
@@ -57,9 +57,9 @@ public final class ServerboxApkUpdate {
     final long code,size;
     Manifest(String wire)throws Exception{
       JSONObject j=new JSONObject(wire);version=j.getString("version");tag=j.getString("tag");
-      url=j.getString("url");sha=j.getString("sha256");code=j.getLong("versionCode");size=j.getLong("size");
+      url=j.getString("rackboxUrl");sha=j.getString("sha256");code=j.getLong("versionCode");size=j.getLong("size");
       if(!version.matches("[0-9]{1,4}\\.[0-9]{1,3}\\.[0-9]{1,3}")||
-          !tag.equals("android-v"+version)||!url.equals(REPO+tag+"/SERVERBOX-Android.apk")||
+          !tag.equals("android-v"+version)||!url.equals(REPO+tag+"/RACKBOX-Android.apk")||
           !sha.matches("[a-f0-9]{64}")||code<=0||size<=0||size>MAX_APK)throw new IOException("manifest");
     }
   }
@@ -74,7 +74,7 @@ public final class ServerboxApkUpdate {
       if(!allowed(u))throw new SecurityException("host");
       HttpsURLConnection c=(HttpsURLConnection)u.openConnection();
       c.setConnectTimeout(12000);c.setReadTimeout(20000);c.setInstanceFollowRedirects(false);
-      c.setRequestProperty("User-Agent","SERVERBOX-Android-Updater");
+      c.setRequestProperty("User-Agent","RACKBOX-Android-Updater");
       int status=c.getResponseCode();
       if(status==200)return c;
       String location=c.getHeaderField("Location");c.disconnect();

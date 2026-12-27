@@ -1,6 +1,6 @@
 # RACKBOX
 
-Linux monitoring, interactive SSH terminals, SFTP, Docker and server administration. Existing SERVERBOX install IDs, profile formats and update asset names are preserved.
+Linux monitoring, interactive SSH terminals, SFTP, Docker and server administration. Existing installations keep their saved servers, SSH host keys, settings and encrypted backups.
 
 [Support](docs/support.md) · [Privacy](docs/privacy.md) · [Apple builds](docs/APPLE.md)
 
@@ -22,7 +22,7 @@ The SSH interoperability workflow exercises a disposable loopback OpenSSH instan
 
 ## Native Windows updater (0.2.1)
 
-Install the new setup once, or extract the new portable ZIP into its own writable folder. Launch the root `serverbox.exe`, not the executable in `app/`. The standalone Go launcher supervises Flutter, checks official non-draft/non-prerelease GitHub Releases at startup and every 30 minutes while open, and stages the verified app bundle under `.serverbox-update/versions/`. It never closes a running session to install an update. A complete staged bundle is selected on the next launch, before Flutter starts. Flutter acknowledges successful startup after loading local profiles and drawing a frame. A failed or interrupted trial is rejected and the previously accepted version remains available. A rejected release is not retried until a higher version is published.
+Install the new setup once, or extract the new portable ZIP into its own writable folder. Launch `RACKBOX.exe` from the root of the portable folder. Earlier installations can keep using their original launcher. The standalone Go launcher supervises Flutter, checks official non-draft/non-prerelease GitHub Releases at startup and every 30 minutes while open, and stages the verified app bundle under `.serverbox-update/versions/`. It never closes a running session to install an update. A complete staged bundle is selected on the next launch, before Flutter starts. Flutter acknowledges successful startup after loading local profiles and drawing a frame. A failed or interrupted trial is rejected and the previously accepted version remains available. A rejected release is not retried until a higher version is published.
 
 The launcher verifies the fixed GitHub HTTPS origin, exact release asset names, version, bounded ZIP sizes, SHA-256 checksum, available GitHub asset digest and safe archive paths. Checksums are integrity checks, not independent code signatures; no Authenticode or offline signing key is currently configured. Local server profiles and secure-storage identifiers are not modified by the updater. The launcher itself remains stable; an incompatible launcher upgrade requires a new installer. Portable folders must be writable for auto-updates. Logs are local in `.serverbox-update/launcher.log`. No telemetry or production credentials are sent to GitHub.
 
@@ -38,7 +38,7 @@ connects independently and verifies the same SSH host pin as monitoring.
 After a transport failure the tab makes one automatic attempt. If that fails,
 Retry remains available until the tab is closed. No buffered input is replayed.
 
-When tmux is available, SERVERBOX uses a randomly named private tmux socket per
+When tmux is available, RACKBOX uses a randomly named private tmux socket per
 tab, with no change to the user's tmux configuration. Reconnecting to a surviving
 session preserves its shell and running processes. Otherwise, a new shell starts
 in the same tab. No software is installed on the server. Closing a connected

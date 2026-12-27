@@ -1,3 +1,3 @@
-module serverbox/launcher
+module rackbox/launcher
 
 go 1.24

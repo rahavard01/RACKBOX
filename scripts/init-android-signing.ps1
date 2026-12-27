@@ -1,7 +1,7 @@
 # Run on a trusted Windows PC with Java keytool and authenticated GitHub CLI.
-# The release key is exclusive to SERVERBOX. Never share the key or password.
+# The release key is exclusive to RACKBOX. Never share the key or password.
 $ErrorActionPreference = 'Stop'
-$repo = 'rahavard01/SERVERBOX'
+$repo = 'rahavard01/RACKBOX'
 $dir = Join-Path $env:LOCALAPPDATA 'SERVERBOX-signing'
 New-Item -ItemType Directory -Force $dir | Out-Null
 $key = Join-Path $dir 'serverbox-release.p12'
@@ -27,7 +27,7 @@ try {
   $password = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
   if ($password.Length -lt 12) { throw 'Password too short.' }
   $env:SERVERBOX_SIGNING_PASSWORD = $password
-  keytool -genkeypair -keystore $key -storetype PKCS12 -alias serverbox -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=SERVERBOX' -storepass:env SERVERBOX_SIGNING_PASSWORD -keypass:env SERVERBOX_SIGNING_PASSWORD
+  keytool -genkeypair -keystore $key -storetype PKCS12 -alias serverbox -keyalg RSA -keysize 3072 -validity 10000 -dname 'CN=RACKBOX' -storepass:env SERVERBOX_SIGNING_PASSWORD -keypass:env SERVERBOX_SIGNING_PASSWORD
   if ($LASTEXITCODE -ne 0) { throw 'Key creation failed' }
   keytool -exportcert -alias serverbox -keystore $key -storepass:env SERVERBOX_SIGNING_PASSWORD -file $cert
   if ($LASTEXITCODE -ne 0) { throw 'Certificate export failed' }

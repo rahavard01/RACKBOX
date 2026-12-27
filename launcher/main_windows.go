@@ -25,9 +25,9 @@ import (
  "unsafe"
 )
 
-const api = "https://api.github.com/repos/rahavard01/SERVERBOX/releases/latest"
-const releaseBase = "https://github.com/rahavard01/SERVERBOX/releases/download/"
-const updateName = "SERVERBOX-Update-x64.zip"
+const api = "https://api.github.com/repositories/1484850550/releases/latest"
+const releaseBase = "https://github.com/rahavard01/RACKBOX/releases/download/"
+const updateName = "RACKBOX-Update-x64.zip"
 const maxZip = int64(256 << 20)
 const maxExpanded = uint64(768 << 20)
 var versionRE = regexp.MustCompile("^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$")
@@ -138,7 +138,7 @@ func main(){
  exe,e:=os.Executable();if e!=nil{return};root:=filepath.Dir(exe)
  unlock,e:=mutex(root);if e!=nil{return};defer unlock()
  l:=launcher{root:root,dir:filepath.Join(root,".serverbox-update"),baseline:readVersion(filepath.Join(root,"app"))}
- if !usable(filepath.Join(root,"app"),l.baseline){notify("SERVERBOX installation is incomplete. Reinstall the program.");return}
+ if !usable(filepath.Join(root,"app"),l.baseline){notify("RACKBOX installation is incomplete. Reinstall the program.");return}
  if e=os.MkdirAll(filepath.Join(l.dir,"versions"),0700);e!=nil {
   cmd:=exec.Command(filepath.Join(root,"app","serverbox.exe"));cmd.Dir=filepath.Join(root,"app");_ = cmd.Run();return
  }
@@ -151,17 +151,17 @@ func main(){
   if trial{
    l.reject(v)
    dir,v=l.good()
-   if e=l.run(dir,v,false);e!=nil{notify("SERVERBOX could not start. Reinstall the program.")}
+   if e=l.run(dir,v,false);e!=nil{notify("RACKBOX could not start. Reinstall the program.")}
   }else if dir!=filepath.Join(root,"app"){
    // A previously accepted bundle may become damaged. Fall back only after a failed launch.
    l.s.Rejected=v;l.s.Good="";_ = l.save()
-   if e=l.run(filepath.Join(root,"app"),l.baseline,false);e!=nil{notify("SERVERBOX could not start. Reinstall the program.")}
-  }else{notify("SERVERBOX could not start. Reinstall the program.")}
+   if e=l.run(filepath.Join(root,"app"),l.baseline,false);e!=nil{notify("RACKBOX could not start. Reinstall the program.")}
+  }else{notify("RACKBOX could not start. Reinstall the program.")}
  }
 }
 func notify(message string){
  user:=syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW")
- m,_:=syscall.UTF16PtrFromString(message);title,_:=syscall.UTF16PtrFromString("SERVERBOX")
+ m,_:=syscall.UTF16PtrFromString(message);title,_:=syscall.UTF16PtrFromString("RACKBOX")
  user.Call(0,uintptr(unsafe.Pointer(m)),uintptr(unsafe.Pointer(title)),0x10)
 }
 
@@ -226,7 +226,7 @@ var client=&http.Client{Timeout:4*time.Minute,CheckRedirect:func(req *http.Reque
 func fetch(ctx context.Context,address string)(io.ReadCloser,error){
  u,e:=url.Parse(address);if e!=nil||!allowedURL(u){return nil,errors.New("untrusted update URL")}
  req,e:=http.NewRequestWithContext(ctx,"GET",address,nil);if e!=nil{return nil,e}
- req.Header.Set("User-Agent","SERVERBOX-Windows-Updater/1")
+ req.Header.Set("User-Agent","RACKBOX-Windows-Updater/1")
  res,e:=client.Do(req);if e!=nil{return nil,e}
  if res.StatusCode!=200{res.Body.Close();return nil,fmt.Errorf("HTTP %d",res.StatusCode)}
  return res.Body,nil
