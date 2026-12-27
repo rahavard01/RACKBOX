@@ -48,7 +48,7 @@ class AndroidUpdatePanel extends StatelessWidget {
     final message=switch(state){
       'checking'=>'Checking for updates…',
       'downloading'=>'Downloading version ${updater.version}…',
-      'ready'=>'A new version of SERVERBOX is ready to install.',
+      'ready'=>'A new version of RACKBOX is ready to install.',
       'permission'=>'Allow installation from this source, then tap Install again.',
       'installError'=>'Installation could not start. Check again.',
       'latest'=>'You are using the latest version.',

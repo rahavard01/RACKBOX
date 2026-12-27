@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'settings_section.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ServerboxLogo extends StatelessWidget {
   const ServerboxLogo({super.key,this.size=44});
   final double size;
   @override
-  Widget build(BuildContext context)=>Semantics(label:'SERVERBOX logo',image:true,child:SizedBox.square(dimension:size,child:CustomPaint(painter:_LogoPainter())));
+  Widget build(BuildContext context)=>Semantics(label:'RACKBOX logo',image:true,child:SizedBox.square(dimension:size,child:CustomPaint(painter:_LogoPainter())));
 }
 class _LogoPainter extends CustomPainter {
   @override
@@ -32,11 +33,22 @@ class AboutPanel extends StatelessWidget {
   final bool showTitle;
   @override
   Widget build(BuildContext context){
+    const repo='https://rahavard01.github.io/SERVERBOX';
+    Widget link(String title,IconData icon,String url,{String? address})=>ListTile(
+      contentPadding:EdgeInsets.zero,leading:Icon(icon),title:Text(title),subtitle:address==null?null:Text(address),trailing:const Icon(Icons.open_in_new,size:18),
+      onTap:()async{
+        try{if(await launchUrl(Uri.parse(url),mode:LaunchMode.externalApplication))return;}catch(_){}
+        if(context.mounted)await showDialog<void>(context:context,builder:(ctx)=>AlertDialog(title:Text(title),content:SelectableText(address??url),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Close'))]));
+      });
     final children=<Widget>[
-      const ListTile(contentPadding:EdgeInsets.zero,leading:ServerboxLogo(),title:Text('SERVERBOX',style:TextStyle(fontWeight:FontWeight.w600)),subtitle:Text('Agentless SSH infrastructure workspace')),
+      const ListTile(contentPadding:EdgeInsets.zero,leading:ServerboxLogo(),title:Text('RACKBOX',style:TextStyle(fontWeight:FontWeight.w600)),subtitle:Text('Agentless SSH infrastructure workspace')),
       const Divider(height:20),
       ListTile(contentPadding:EdgeInsets.zero,dense:true,title:const Text('Version'),trailing:Text(version)),
       ListTile(contentPadding:EdgeInsets.zero,dense:true,title:const Text('Platform'),trailing:Text(platform)),
+      const Divider(height:20),
+      link('Help & Support',Icons.help_outline,'$repo/support.html'),
+      link('Privacy Policy',Icons.privacy_tip_outlined,'$repo/privacy.html'),
+      link('Contact support',Icons.mail_outline,'mailto:Rahavard01@gmail.com?subject=RACKBOX%20Support',address:'Rahavard01@gmail.com'),
     ];
     return showTitle?SettingsSection(title:'About',children:children):Card(child:Padding(padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:children)));
   }

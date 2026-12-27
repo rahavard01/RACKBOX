@@ -1,23 +1,12 @@
-# SERVERBOX
+# RACKBOX
 
-Windows-first agentless Linux monitoring, Flutter development preview 0.1.0.
+Linux monitoring, interactive SSH terminals, SFTP, Docker and server administration. Existing SERVERBOX install IDs, profile formats and update asset names are preserved.
 
-## Run on Windows
-Install Flutter 3.35.6 and Visual Studio Desktop development with C++.
+[Support](docs/support.md) · [Privacy](docs/privacy.md) · [Apple builds](docs/APPLE.md)
 
-```powershell
-flutter create --platforms=windows --project-name serverbox --org com.serverbox .
-flutter pub get
-flutter run -d windows
-```
+## Current builds
 
-CI generates the Windows runner, analyzes and tests the app, and builds a preview artifact. Password authentication, SSH host-key verification, local credential storage and live Linux metrics are implemented in the first source milestone; not yet validated on a real Windows machine. Interactive terminal, SFTP, Docker, SSH keys, detailed charts and bulk scripts remain roadmap items. Never commit credentials.
-
-## Detail workspace
-Open a server card for CPU, RAM, root filesystem and network history, uptime, one-shot SSH commands (not an interactive terminal), and read-only process/systemd/Docker listings. These tools are source milestones pending Windows and real-server validation.
-
-## 0.2 development milestone
-Interactive PTY terminal tabs, ANSI terminal rendering, and native SFTP browsing, upload (exclusive create), download (new local path), mkdir, rename, and confirmed deletion. Connections inherit the verified SSH transport. Build/test and real-server interoperability are required before declaring production readiness.
+Use Flutter 3.35.6 with the platform steps in the Android, Windows and Apple workflows. Generated hosts require the corresponding configuration scripts before the build. The project includes device authentication, timed app lock and preview protection. The Android, iOS and macOS widgets share only the selected cards with the system widget.
 
 ## Profile and batch workspace
 Password or PEM/OpenSSH private-key profiles, editable connection settings, server groups and confirmed batch script execution with per-server results. Live connections refresh in bounded parallel groups. All profiles and SSH pins remain local. CI uses Windows Server 2022 for Visual Studio 2022 compatibility.

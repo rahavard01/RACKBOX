@@ -12,7 +12,7 @@ def attr(name):
 app=ET.parse(root/"AndroidManifest.xml").getroot().find("application")
 assert app.get(attr("icon"))=="@mipmap/ic_launcher"
 assert app.get(attr("roundIcon"))=="@mipmap/ic_launcher_round"
-assert app.get(attr("label"))=="SERVERBOX"
+assert app.get(attr("label"))=="RACKBOX"
 for name in ("ic_launcher","ic_launcher_round"):
     adaptive=ET.parse(res/"mipmap-anydpi-v26"/(name+".xml")).getroot()
     assert adaptive.tag=="adaptive-icon"

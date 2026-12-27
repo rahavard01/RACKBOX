@@ -86,7 +86,7 @@ inline bool ApplyWindowIdentity(HWND hwnd,
   const auto path = launcher.wstring();
   // Relaunch metadata must be written before the explicit window AppID.
   HRESULT hr = WriteString(store, kRelaunch, L"\"" + path + L"\"");
-  if (SUCCEEDED(hr)) hr = WriteString(store, kDisplayName, L"SERVERBOX");
+  if (SUCCEEDED(hr)) hr = WriteString(store, kDisplayName, L"RACKBOX");
   if (SUCCEEDED(hr)) hr = WriteString(store, kIcon, path + L",0");
   if (SUCCEEDED(hr)) hr = WriteString(store, kWindowId, kAppId);
   // Window property stores do not require Commit (unlike shortcut stores).
@@ -128,7 +128,7 @@ inline int CheckTaskbarIdentity(HINSTANCE instance) {
   if (ok && SUCCEEDED(SHGetPropertyStoreForWindow(hwnd, IID_PPV_ARGS(&store)))) {
     const auto path = launcher.wstring();
     ok = ReadStringEquals(store, kRelaunch, L"\"" + path + L"\"") &&
-         ReadStringEquals(store, kDisplayName, L"SERVERBOX") &&
+         ReadStringEquals(store, kDisplayName, L"RACKBOX") &&
          ReadStringEquals(store, kIcon, path + L",0") &&
          ReadStringEquals(store, kWindowId, kAppId);
     store->Release();

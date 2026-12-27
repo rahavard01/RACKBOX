@@ -129,7 +129,7 @@ class _FileWorkspaceState extends State<FileWorkspace> {
     });
   }
   Future<void> upload() async {
-    final selection = await FilePicker.platform.pickFiles(allowMultiple:Platform.isAndroid);
+    final selection = await FilePicker.platform.pickFiles(allowMultiple:Platform.isAndroid||Platform.isIOS);
     if (selection == null || !mounted) return;
     if(selection.files.any((picked)=>picked.path==null||entries.any((e)=>e.filename==picked.name))){
       setState(()=>message='A selected file is unavailable or its remote name already exists.');return;
@@ -144,17 +144,18 @@ class _FileWorkspaceState extends State<FileWorkspace> {
     });
   }
   Future<void> download(SftpName item) async {
-    if(Platform.isAndroid){
+    if(Platform.isAndroid||Platform.isIOS){
       await task((c) async {
+        if(item.filename.isEmpty||item.filename=='.'||item.filename=='..'||item.filename.contains('/')||item.filename.contains('\\'))throw const FormatException('Invalid file name');
         final dir=await Directory.systemTemp.createTemp('serverbox-download-');
-        final local=File('${dir.path}/download');
+        final local=File('${dir.path}/${Platform.isIOS?item.filename:'download'}');
         try{
           final remote=await c.open(join(item.filename));
           final sink=local.openWrite();
           try{await for(final chunk in remote.read(onProgress:progress)){sink.add(chunk);}await sink.flush();}
           finally{await sink.close();await remote.close();}
           if(!mounted)return;
-          final saved=await const MethodChannel('com.serverbox.serverbox/files').invokeMethod<bool>('save',{'path':local.path,'name':item.filename});
+          final saved=Platform.isIOS?await const MethodChannel('rackbox/device').invokeMethod<bool>('export',local.path):await const MethodChannel('com.serverbox.serverbox/files').invokeMethod<bool>('save',{'path':local.path,'name':item.filename});
           if(mounted)setState(()=>message=saved==true?'Download saved.':'Save cancelled.');
         }finally{await dir.delete(recursive:true);}
       });

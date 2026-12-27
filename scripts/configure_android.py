@@ -12,16 +12,30 @@ package.mkdir(parents=True, exist_ok=True)
 
 import android.app.Activity
 import android.content.Intent
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
-class MainActivity: FlutterActivity() {
+class MainActivity: FlutterFragmentActivity() {
     private var pendingSave: MethodChannel.Result? = null
     private var pendingFile: File? = null
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rackbox/device").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "shield" -> {
+                    val flag = android.view.WindowManager.LayoutParams.FLAG_SECURE
+                    if(call.arguments == true) window.addFlags(flag) else window.clearFlags(flag)
+                    result.success(null)
+                }
+                "overview" -> {
+                    OverviewWidget().publish(this, call.arguments as? String)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
         ServerboxApkUpdate(this).attach(MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.serverbox.serverbox/update"))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.serverbox.serverbox/files").setMethodCallHandler { call, result ->
             if (call.method != "save") { result.notImplemented(); return@setMethodCallHandler }
@@ -78,11 +92,11 @@ def a(name): return "{" + ns + "}" + name
 path = main / "AndroidManifest.xml"
 tree = ET.parse(path)
 manifest = tree.getroot()
-for perm in ("android.permission.INTERNET", "android.permission.REQUEST_INSTALL_PACKAGES"):
+for perm in ("android.permission.USE_BIOMETRIC", "android.permission.INTERNET", "android.permission.REQUEST_INSTALL_PACKAGES"):
     if not any(p.get(a("name")) == perm for p in manifest.findall("uses-permission")):
         ET.SubElement(manifest, "uses-permission", {a("name"): perm})
 application = manifest.find("application")
-application.set(a("label"), "SERVERBOX")
+application.set(a("label"), "RACKBOX")
 application.set(a("icon"), "@mipmap/ic_launcher")
 application.set(a("roundIcon"), "@mipmap/ic_launcher_round")
 application.set(a("allowBackup"), "false")
@@ -95,6 +109,18 @@ if not any(p.get(a("authorities")) in ("com.serverbox.serverbox.apkupdate", "${a
         a("grantUriPermissions"): "true",
     })
     ET.SubElement(provider, "meta-data", {a("name"): "android.support.FILE_PROVIDER_PATHS", a("resource"): "@xml/serverbox_update_paths"})
+if not any(el.get(a("name"))==".OverviewWidget" for el in application.findall("receiver")):
+    receiver = ET.SubElement(application,"receiver",{a("name"):".OverviewWidget",a("exported"):"false",a("label"):"RACKBOX Server cards"})
+    ET.SubElement(ET.SubElement(receiver,"intent-filter"),"action",{a("name"):"android.appwidget.action.APPWIDGET_UPDATE"})
+    ET.SubElement(receiver,"meta-data",{a("name"):"android.appwidget.provider",a("resource"):"@xml/overview_provider"})
+shutil.copyfile(root / "native/android/OverviewWidget.kt",package / "OverviewWidget.kt")
+shutil.copytree(root / "native/android/res",main / "res",dirs_exist_ok=True)
+for path_style in (main / "res").glob("values*/styles.xml"):
+    doc=ET.parse(path_style)
+    for style in doc.getroot().findall("style"):
+        if style.get("name") in ("LaunchTheme","NormalTheme"):
+            style.set("parent","Theme.AppCompat.DayNight.NoActionBar")
+    doc.write(path_style,encoding="utf-8",xml_declaration=True)
 tree.write(path, encoding="utf-8", xml_declaration=True)
 xml = main / "res/xml"
 xml.mkdir(parents=True, exist_ok=True)
@@ -107,6 +133,8 @@ if "implementation(\"androidx.core:core:1.15.0\")" not in s:
     s += '\n dependencies { implementation("androidx.core:core:1.15.0") }\n'
 if 'applicationIdSuffix = ".test"' not in s:
     s += '\nandroid { buildTypes { getByName("debug") { applicationIdSuffix = ".test" } } }\n'
+if "androidx.appcompat:appcompat:" not in s:
+    s += '\ndependencies { implementation("androidx.appcompat:appcompat:1.7.0") }\n'
 gradle.write_text(s, encoding="utf-8")
 debug_manifest = app / "src/debug/AndroidManifest.xml"
 debug_tree = ET.parse(debug_manifest)
@@ -114,7 +142,7 @@ debug_root = debug_tree.getroot()
 debug_app = debug_root.find("application")
 if debug_app is None:
     debug_app = ET.SubElement(debug_root, "application")
-debug_app.set(a("label"), "SERVERBOX Test")
+debug_app.set(a("label"), "RACKBOX Test")
 tools_ns = "http://schemas.android.com/tools"
 ET.register_namespace("tools", tools_ns)
 debug_app.set("{" + tools_ns + "}replace", "android:label")

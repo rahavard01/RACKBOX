@@ -1,7 +1,7 @@
 name: Windows release
 on:
   push:
-    paths-ignore: ['docs/**', 'scripts/site.py', '.github/workflows/pages.yml', '.github/workflows/android.yml', '.github/workflows/windows.yml']
+    paths-ignore: ['docs/**', 'README.md', 'scripts/site.py', '.github/workflows/pages.yml', 'native/apple/**', 'scripts/apple.py', 'scripts/configure_apple.rb', '.github/workflows/apple.yml', '.github/workflows/review.yml']
     branches: [main]
   workflow_dispatch:
 concurrency:
@@ -142,4 +142,4 @@ jobs:
           fi
           cd dist
           sha256sum --check SHA256SUMS.txt
-          gh release create "$tag" SERVERBOX-Setup-x64.exe SERVERBOX-Portable-x64.zip SERVERBOX-Update-x64.zip SHA256SUMS.txt --target "$TARGET" --title "SERVERBOX $tag" --latest --notes "Windows x64. Native automatic updates activate on next launch. v0.3.20 preserves terminal history during multi-line scrolling and streams fast command output directly from the pane on tmux 3.2 and later. Native update behavior and encrypted backup compatibility remain unchanged. Android and Windows use the same application version. All previous workspace and updater improvements are included. Existing 0.2.1 and later launcher installations update in place; install the new Setup if you want to refresh the original launcher and shortcut icons. Installer and binaries are unsigned; HTTPS GitHub origin and SHA-256 integrity are verified."
+          gh release create "$tag" SERVERBOX-Setup-x64.exe SERVERBOX-Portable-x64.zip SERVERBOX-Update-x64.zip SHA256SUMS.txt --target "$TARGET" --title "RACKBOX $tag" --latest --notes "Windows x64. Native automatic updates activate on next launch. RACKBOX 0.4.0 adds optional app lock, preview privacy and support links. Native update behavior and encrypted backup compatibility remain unchanged. Android and Windows use the same application version. All previous workspace and updater improvements are included. Existing 0.2.1 and later launcher installations update in place; install the new Setup if you want to refresh the original launcher and shortcut icons. Installer and binaries are unsigned; HTTPS GitHub origin and SHA-256 integrity are verified."

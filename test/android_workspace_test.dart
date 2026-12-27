@@ -56,7 +56,7 @@ void main(){
     for(final brightness in Brightness.values){
       await tester.pumpWidget(MaterialApp(theme:ThemeData(brightness:brightness),home:Dashboard(key:ValueKey(brightness),preferences:prefs,mobile:true,loadProfiles:()async=>[])));
       await tester.pumpAndSettle();
-      expect(find.text('SERVERBOX'),findsOneWidget);
+      expect(find.text('RACKBOX'),findsOneWidget);
       expect(find.text('Connect your first server'),findsOneWidget);
       expect(find.byType(NavigationBar),findsOneWidget);
       await tester.tap(find.text('More'));await tester.pumpAndSettle();
@@ -249,7 +249,7 @@ void main(){
       expect(cards.toSet().length,6);
       expect(tester.getTopLeft(find.text('Settings')).dy,lessThan(tester.getTopLeft(find.text('Profile transfer')).dy));
       expect(find.text('Switch theme'),findsNothing);
-      expect(find.text('SERVERBOX'),findsNothing);
+      expect(find.text('RACKBOX'),findsNothing);
       expect(find.text('Version $appVersion'),findsNothing);
       await tester.tap(find.text('Settings'));await tester.pumpAndSettle();
       expect(find.text('Appearance'),findsOneWidget);
@@ -279,7 +279,7 @@ void main(){
       await Scrollable.ensureVisible(tester.element(find.text('About')),alignment:.5);
       await tester.pumpAndSettle();
       await tester.tap(find.text('About').hitTestable());await tester.pumpAndSettle();
-      expect(find.text('SERVERBOX'),findsOneWidget);
+      expect(find.text('RACKBOX'),findsOneWidget);
       expect(find.text(appVersion),findsOneWidget);
       expect(find.byType(ServerboxLogo),findsOneWidget);
       expect(find.text('Android'),findsOneWidget);
@@ -336,7 +336,7 @@ void main(){
     expect(tester.widget<AboutPanel>(panel).platform,'Windows');
     expect(find.text('GitHub repository'),findsNothing);
     final logo=find.byType(ServerboxLogo);
-    final title=find.descendant(of:panel,matching:find.text('SERVERBOX'));
+    final title=find.descendant(of:panel,matching:find.text('RACKBOX'));
     expect(tester.getTopLeft(logo).dx,lessThan(tester.getTopLeft(title).dx));
     expect(tester.takeException(),isNull);
     await tester.pumpWidget(const SizedBox.shrink());prefs.dispose();

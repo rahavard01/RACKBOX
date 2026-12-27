@@ -35,3 +35,9 @@ replace_once(window, "  RECT frame = GetClientArea();",
              """  // Set the window identity before creating the Flutter view or showing it.
   serverbox::SetWindowIdentity(GetHandle());
   RECT frame = GetClientArea();""")
+
+main.write_text(main.read_text(encoding="utf-8").replace('L"serverbox"', 'L"RACKBOX"'), encoding="utf-8")
+rc = RUNNER / "Runner.rc"
+rc.write_text(rc.read_text(encoding="utf-8").replace('"FileDescription", "serverbox"', '"FileDescription", "RACKBOX"'), encoding="utf-8")
+if '"ProductName", "serverbox"' not in rc.read_text(encoding="utf-8"):
+    raise RuntimeError("The Windows secure storage product name must stay serverbox")

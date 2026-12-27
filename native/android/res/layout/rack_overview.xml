@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+ android:id="@+id/summary" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/overview_background">
+ <TextView android:id="@+id/empty" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:padding="16dp" android:text="Choose cards in RACKBOX → Settings → Server widgets" android:textSize="14sp" android:textColor="#90cfff"/>
+ <ImageView android:id="@+id/card" android:visibility="gone" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:scaleType="fitCenter"/>
+ <TextView android:id="@+id/next_card" android:layout_width="38dp" android:layout_height="match_parent" android:visibility="gone" android:gravity="center" android:contentDescription="Next server" android:text="›" android:textSize="30sp" android:textColor="#90cfff"/>
+</LinearLayout>

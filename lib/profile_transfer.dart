@@ -53,7 +53,7 @@ Future<Uint8List> encryptBackupInWorker(List<Map<String,dynamic>> profiles,Strin
 Future<List<Map<String,dynamic>>> decryptBackupInWorker(Uint8List bytes,String password)=>
   Isolate.run(()=>decryptProfiles(bytes,password));
 
-const profileBackupName='SERVERBOX-profiles.sbx';
+const profileBackupName='RACKBOX-profiles.sbx';
 
 Future<void> writeEncryptedBackup(String path,Uint8List bytes)async{
   final file=File(path);
@@ -135,7 +135,7 @@ class _ProfileTransferState extends State<ProfileTransfer>{
       final pass=await password(true);if(!mounted)return;
       if(pass==null){report(TransferResult.cancelled,'Export cancelled.');return;}
       String? path;
-      if(!Platform.isAndroid){
+      if(!Platform.isAndroid&&!Platform.isIOS){
         step='destination';
         path=await (widget.chooseDestination?.call()??FilePicker.platform.saveFile(dialogTitle:'Save encrypted profiles',fileName:profileBackupName,type:FileType.custom,allowedExtensions:['sbx'],lockParentWindow:true));
         if(!mounted)return;
@@ -146,11 +146,11 @@ class _ProfileTransferState extends State<ProfileTransfer>{
       final bytes=await encryptBackupInWorker(rows,pass);
       if(!mounted)return;
       step='save';stage('Saving encrypted backup…');
-      if(Platform.isAndroid){
+      if(Platform.isAndroid||Platform.isIOS){
         final dir=await Directory.systemTemp.createTemp('serverbox-export-');
         try{
-          final file=await File('${dir.path}/backup').writeAsBytes(bytes,flush:true);
-          final ok=await const MethodChannel('com.serverbox.serverbox/files').invokeMethod<bool>('save',{'path':file.path,'name':profileBackupName});
+          final file=await File('${dir.path}/$profileBackupName').writeAsBytes(bytes,flush:true);
+          final ok=Platform.isIOS?await const MethodChannel('rackbox/device').invokeMethod<bool>('export',file.path):await const MethodChannel('com.serverbox.serverbox/files').invokeMethod<bool>('save',{'path':file.path,'name':profileBackupName});
           if(ok!=true){report(TransferResult.cancelled,'Save cancelled.');return;}
         }finally{try{await dir.delete(recursive:true);}catch(_){}}
       }else{

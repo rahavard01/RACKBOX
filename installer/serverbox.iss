@@ -1,4 +1,4 @@
-#define AppName "SERVERBOX"
+#define AppName "RACKBOX"
 #ifndef AppVersion
   #define AppVersion "0.2.1"
 #endif
@@ -7,7 +7,7 @@ AppId={{86D1C4A6-2E4F-45C2-9AE9-6B2D7E91EC57}
 AppName={#AppName}
 AppVersion={#AppVersion}
 DefaultDirName={localappdata}\Programs\SERVERBOX
-DefaultGroupName=SERVERBOX
+DefaultGroupName=RACKBOX
 PrivilegesRequired=lowest
 CloseApplications=yes
 RestartApplications=no
@@ -26,10 +26,10 @@ Source: "..\package\portable\*"; DestDir: "{app}"; Flags: ignoreversion recurses
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 [Icons]
-Name: "{group}\SERVERBOX"; Filename: "{app}\serverbox.exe"; IconFilename: "{app}\serverbox.exe"; AppUserModelID: "com.serverbox.SERVERBOX"
-Name: "{userdesktop}\SERVERBOX"; Filename: "{app}\serverbox.exe"; IconFilename: "{app}\serverbox.exe"; AppUserModelID: "com.serverbox.SERVERBOX"; Tasks: desktopicon
+Name: "{group}\RACKBOX"; Filename: "{app}\serverbox.exe"; IconFilename: "{app}\serverbox.exe"; AppUserModelID: "com.serverbox.SERVERBOX"
+Name: "{userdesktop}\RACKBOX"; Filename: "{app}\serverbox.exe"; IconFilename: "{app}\serverbox.exe"; AppUserModelID: "com.serverbox.SERVERBOX"; Tasks: desktopicon
 [Run]
-Filename: "{app}\serverbox.exe"; Description: "Launch SERVERBOX"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\serverbox.exe"; Description: "Launch RACKBOX"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\.serverbox-update"

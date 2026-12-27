@@ -1,7 +1,7 @@
 name: Android build
 on:
   push:
-    paths-ignore: ['docs/**', 'scripts/site.py', '.github/workflows/pages.yml', '.github/workflows/android.yml', '.github/workflows/windows.yml']
+    paths-ignore: ['docs/**', 'README.md', 'scripts/site.py', '.github/workflows/pages.yml', 'native/apple/**', 'scripts/apple.py', 'scripts/configure_apple.rb', '.github/workflows/apple.yml', '.github/workflows/review.yml']
     branches: ['main', 'feature/android']
   workflow_dispatch:
     inputs:
@@ -178,4 +178,4 @@ jobs:
             echo "Existing release remains immutable."
             exit 0
           fi
-          gh release create "$TAG" SERVERBOX-Android.apk android-update.json ANDROID-CERT-SHA256.txt SHA256SUMS.txt --target "$TARGET" --title "SERVERBOX Android $TAG" --latest=false --notes "Native signed APK. Install in place over the previous official APK. Updates are verified and installed only after user approval."
+          gh release create "$TAG" SERVERBOX-Android.apk android-update.json ANDROID-CERT-SHA256.txt SHA256SUMS.txt --target "$TARGET" --title "RACKBOX Android $TAG" --latest=false --notes "Native signed APK. Install in place over the previous official APK. Updates are verified and installed only after user approval."

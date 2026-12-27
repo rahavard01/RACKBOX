@@ -3,6 +3,7 @@ import 'dart:io';
 import 'anchored_select.dart';
 import 'android_update.dart';
 import 'settings_section.dart';
+import 'device_security.dart';
 import 'about.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -70,6 +71,7 @@ class _SettingsWorkspaceState extends State<SettingsWorkspace> {
       section('Appearance', [ListTile(title:const Text('Theme'),trailing:AnchoredSelect<ThemeMode>(label:p.theme.name,width:155,options:[
         for(final v in ThemeMode.values) SelectOption(v,v.name,icon:v==p.theme?Icons.check:null),
       ],onSelected:(v){p.change(()=>p.theme=v);setState((){});}))]),
+      SecuritySettings(guard:deviceSecurity),
       section('Monitoring', [choices('Refresh interval',p.interval,[5,8,15,30,60],(v)=>p.interval=v,'sec')]),
       section('Notifications', [SwitchListTile(title:const Text('Show high resource / connection alerts'),subtitle:const Text('In-app alerts'),value:p.alerts,onChanged:(v){p.change(()=>p.alerts=v);setState((){});})]),
       section('Terminal', [choices('Font size',p.font.round(),[12,14,16,18,20,24],(v)=>p.font=v.toDouble(),'pt'),
@@ -111,7 +113,7 @@ class _WindowsUpdatePanelState extends State<WindowsUpdatePanel>{
       if(pending!=null){state='ready';message='Version $pending is ready for the next launch.';return;}
       state='idle';
       message=Platform.environment['SERVERBOX_HEALTH_FILE']==null?
-        'Start the application using the SERVERBOX launcher to enable automatic updates.':
+        'Start the application using the RACKBOX launcher to enable automatic updates.':
         'No staged update. The launcher checks automatically.';
     }catch(_){state='unavailable';message='Update status is temporarily unavailable.';}
   }

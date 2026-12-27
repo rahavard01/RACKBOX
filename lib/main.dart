@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 import 'package:screen_retriever/screen_retriever.dart';
 import 'preferences.dart';
+import 'device_security.dart';
 import 'anchored_select.dart';
 import 'terminal.dart';
 import 'scripts.dart';
@@ -31,6 +33,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs=Preferences();
   await prefs.load();
+  await deviceSecurity.initialize();
   if (Platform.isWindows) {
     await windowManager.ensureInitialized();
     Rect area=const Rect.fromLTWH(0,0,1200,720);
@@ -45,7 +48,7 @@ Future<void> main() async {
       area=(chosen.visiblePosition??Offset.zero)&(chosen.visibleSize??chosen.size);
     } catch (_) {}
     final bounds=fitWindow(area,prefs.bounds);
-    final options=WindowOptions(size:bounds.size,minimumSize:Size(math.min(840.0,bounds.width),math.min(520.0,bounds.height)),center:false,title:'SERVERBOX',titleBarStyle:TitleBarStyle.hidden);
+    final options=WindowOptions(size:bounds.size,minimumSize:Size(math.min(840.0,bounds.width),math.min(520.0,bounds.height)),center:false,title:'RACKBOX',titleBarStyle:TitleBarStyle.hidden);
     await windowManager.waitUntilReadyToShow(options,() async {
       await windowManager.setBounds(bounds);
       await windowManager.show();
@@ -53,6 +56,9 @@ Future<void> main() async {
     });
   }
   runApp(ServerBox(preferences:prefs));
+  if(deviceSecurity.locked&&!deviceSecurity.unavailable){
+    WidgetsBinding.instance.addPostFrameCallback((_)=>unawaited(acknowledgeHealthyStartup()));
+  }
 }
 Future<void> toggleMaximize() async {
   if(await windowManager.isMaximized()){await windowManager.unmaximize();}else{await windowManager.maximize();}
@@ -98,7 +104,7 @@ class WindowChrome extends StatelessWidget {
   );
 }
 
-const appVersion = String.fromEnvironment('SERVERBOX_VERSION', defaultValue: '0.3.20');
+const appVersion = String.fromEnvironment('SERVERBOX_VERSION', defaultValue: '0.4.0');
 bool _healthAcknowledged = false;
 Future<void> acknowledgeHealthyStartup() async {
   if (_healthAcknowledged || !Platform.isWindows ||
@@ -176,7 +182,7 @@ class _ServerBoxState extends State<ServerBox> with WindowListener {
   void onWindowResized()=>saveBounds();
   @override
   void dispose(){saveTimer?.cancel();if(Platform.isWindows&&widget.preferences!=null)windowManager.removeListener(this);prefs.removeListener(changed);if(widget.preferences==null)prefs.dispose();super.dispose();}
-  ThemeData theme(Brightness brightness){
+  static ThemeData theme(Brightness brightness){
     final dark=brightness==Brightness.dark;
     final scheme=ColorScheme.fromSeed(seedColor:dark?accent:const Color(0xff1677b9),brightness:brightness);
     // One geometry for workspace actions and dialog buttons. Colors, outlines
@@ -202,7 +208,7 @@ class _ServerBoxState extends State<ServerBox> with WindowListener {
       iconButtonTheme: const IconButtonThemeData(style: ButtonStyle(
         shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12)))),
       )),
-      appBarTheme:Platform.isAndroid?AppBarTheme(backgroundColor:dark?const Color(0xff10151f):const Color(0xffedf2f8),surfaceTintColor:Colors.transparent,systemOverlayStyle:SystemUiOverlayStyle(statusBarColor:Colors.transparent,statusBarIconBrightness:dark?Brightness.light:Brightness.dark,statusBarBrightness:dark?Brightness.dark:Brightness.light)):null,
+      appBarTheme:(Platform.isAndroid||applePhone)?AppBarTheme(backgroundColor:dark?const Color(0xff10151f):const Color(0xffedf2f8),surfaceTintColor:Colors.transparent,systemOverlayStyle:SystemUiOverlayStyle(statusBarColor:Colors.transparent,statusBarIconBrightness:dark?Brightness.light:Brightness.dark,statusBarBrightness:dark?Brightness.dark:Brightness.light)):null,
       scaffoldBackgroundColor:dark?const Color(0xff10151f):const Color(0xffedf2f8),fontFamily:Platform.isWindows?'Segoe UI':null,
       cardTheme:CardThemeData(color:dark?const Color(0xff182230):Colors.white,elevation:1,
         shadowColor:dark?const Color(0x334a6a87):const Color(0x28536c88),
@@ -210,18 +216,23 @@ class _ServerBoxState extends State<ServerBox> with WindowListener {
       splashFactory:InkRipple.splashFactory);
   }
   @override
-  Widget build(BuildContext context)=>MaterialApp(title:'SERVERBOX',debugShowCheckedModeBanner:false,
+  Widget build(BuildContext context)=>MaterialApp(title:'RACKBOX',debugShowCheckedModeBanner:false,
     themeMode:prefs.theme,theme:theme(Brightness.light),darkTheme:theme(Brightness.dark),
     builder:(context,child){
-      if(Platform.isWindows)return WindowChrome(child:child!);
-      if(!Platform.isAndroid)return child!;
+      final protected=SecurityGate(guard:deviceSecurity,child:child!);
+      if(Platform.isWindows)return WindowChrome(child:protected);
+      if(!Platform.isAndroid&&!applePhone)return protected;
       final theme=Theme.of(context),dark=theme.brightness==Brightness.dark;
       return AnnotatedRegion<SystemUiOverlayStyle>(
         value:SystemUiOverlayStyle(statusBarColor:Colors.transparent,statusBarIconBrightness:dark?Brightness.light:Brightness.dark,statusBarBrightness:dark?Brightness.dark:Brightness.light,systemNavigationBarColor:theme.scaffoldBackgroundColor,systemNavigationBarIconBrightness:dark?Brightness.light:Brightness.dark,systemNavigationBarContrastEnforced:false),
-        child:ColoredBox(color:theme.scaffoldBackgroundColor,child:child!));
+        child:ColoredBox(color:theme.scaffoldBackgroundColor,child:protected));
     },
-    home:Dashboard(preferences:prefs,mobile:Platform.isAndroid));
+    home:Dashboard(preferences:prefs,mobile:Platform.isAndroid||applePhone));
 }
+
+ThemeData rackTheme(Brightness brightness)=>_ServerBoxState.theme(brightness);
+bool get applePhone => defaultTargetPlatform==TargetPlatform.iOS;
+bool get appleDesktop => defaultTargetPlatform==TargetPlatform.macOS;
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key, required this.preferences, this.loadProfiles = Vault.load, this.mobile = false});
@@ -246,7 +257,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
     if(active==foreground)return;
     foreground=active;
     startMonitoring();
-    if(active){unawaited(refresh());unawaited(androidUpdate.check());}
+    if(active){unawaited(refresh());if(!applePhone)unawaited(androidUpdate.check());}
   }
   List<Server> servers = [];
   Timer? timer;
@@ -293,7 +304,8 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
     interval=prefs.interval;hub.fontSize=prefs.font;hub.maxLines=prefs.history;hub.darkTerminal=prefs.terminalDefault;
     unawaited(library.load());unawaited(load());
     startMonitoring();
-    if(widget.mobile){WidgetsBinding.instance.addObserver(this);unawaited(androidUpdate.check());updateTimer=Timer.periodic(const Duration(minutes:30),(_){if(foreground)unawaited(androidUpdate.check());});}
+    if(widget.mobile)WidgetsBinding.instance.addObserver(this);
+    if(widget.mobile&&!applePhone){unawaited(androidUpdate.check());updateTimer=Timer.periodic(const Duration(minutes:30),(_){if(foreground)unawaited(androidUpdate.check());});}
   }
   Future<void> load() async {
     try { servers = await widget.loadProfiles(); } catch (_) { error = 'Could not read the local credential store.'; }
@@ -301,6 +313,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
     for(final s in servers){s.connectTimeout=prefs.timeout;s.retryBase=prefs.retry;}
     setState(() => loading = false);
     if (error == null) {
+      deviceSecurity.profiles=servers;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(acknowledgeHealthyStartup());
       });
@@ -373,6 +386,9 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
     } finally {
       if (mounted) {
         setState(() => refreshing = false);
+        if(error==null && !refreshPending && foreground){
+          deviceSecurity.updateProfiles(servers);
+        }
         if (refreshPending) {
           refreshPending = false;
           unawaited(refresh());
@@ -383,6 +399,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
 
   void refreshAfterProfileChange() {
     if (!mounted) return;
+    deviceSecurity.updateProfiles(servers,force:true);
     if (refreshing) { refreshPending = true; return; }
     unawaited(refresh());
   }
@@ -426,6 +443,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
             current.updateMetadata(updated);
             if (group.isNotEmpty && !allGroups.contains(group)) group='';
           });
+          deviceSecurity.updateProfiles(servers,force:true);
           hub.changed();
         } else {
           // New credentials/endpoint require a fresh connection. Retire the
@@ -462,6 +480,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
         if (!mounted) return;
         current.dispose();
         setState(() { servers = next; group = ''; if(detailServer==current){detailServer=null;page='overview';} if(fileServer==current)fileServer=null; });
+        deviceSecurity.updateProfiles(servers,force:true);
         hub.removeServer(current);
       });
     } catch (_) {
@@ -521,7 +540,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
     final scheme=Theme.of(context).colorScheme;
     return Scaffold(body:Row(children:[
       Container(width:212,decoration:BoxDecoration(color:scheme.surface,border:Border(right:BorderSide(color:scheme.outlineVariant))),padding:const EdgeInsets.fromLTRB(13,10,13,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        const Padding(padding:EdgeInsets.symmetric(horizontal:7,vertical:8),child:Row(children:[Icon(Icons.dns_rounded,color:accent,size:27),SizedBox(width:9),Expanded(child:Text('SERVERBOX',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:17,fontWeight:FontWeight.w800,letterSpacing:.8)))])),
+        const Padding(padding:EdgeInsets.symmetric(horizontal:7,vertical:8),child:Row(children:[Icon(Icons.dns_rounded,color:accent,size:27),SizedBox(width:9),Expanded(child:Text('RACKBOX',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:17,fontWeight:FontWeight.w800,letterSpacing:.8)))])),
         const SizedBox(height:18),
         Expanded(child:ListView(children:[
           const Padding(padding:EdgeInsets.fromLTRB(12,0,0,9),child:Text('WORKSPACE',style:TextStyle(fontSize:10,letterSpacing:1.6,color:Colors.grey))),
@@ -534,7 +553,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
           const Padding(padding:EdgeInsets.fromLTRB(12,0,0,8),child:Text('PREFERENCES',style:TextStyle(fontSize:10,letterSpacing:1.6,color:Colors.grey))),
           nav('Settings',Icons.settings_outlined,'settings'),
           nav('Profile transfer',Icons.swap_horiz,'profile-transfer'),
-          nav('Updates',Icons.refresh,'updates'),
+          if(!appleDesktop)nav('Updates',Icons.refresh,'updates'),
           nav('About',Icons.info_outline,'about'),
         ])),
         const Padding(padding:EdgeInsets.all(10),child:Text('v$appVersion',style:TextStyle(fontSize:11,color:Colors.grey))),
@@ -547,7 +566,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
           'settings'=>SettingsWorkspace(prefs:prefs,version:appVersion,preferencesOnly:true),
           'profile-transfer'=>desktopPreferencePage('Profile transfer',ProfileTransfer(servers:servers,onImport:importProfiles,mobile:true)),
           'updates'=>desktopPreferencePage('Updates',WindowsUpdatePanel(version:appVersion)),
-          'about'=>desktopPreferencePage('About',AboutPanel(version:appVersion,platform:'Windows',showTitle:false)),
+          'about'=>desktopPreferencePage('About',AboutPanel(version:appVersion,platform:appleDesktop?'macOS':'Windows',showTitle:false)),
           'groups'=>groupsPage(groups),
           _=>overview(groups),
         }),
@@ -603,7 +622,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
     }else if(page=='updates'){
       body=ListView(children:[AndroidUpdatePanel(updater:androidUpdate,version:appVersion,mobile:true)]);
     }else if(page=='about'){
-      body=ListView(children:[AboutPanel(version:appVersion,platform:'Android',showTitle:false)]);
+      body=ListView(children:[AboutPanel(version:appVersion,platform:applePhone?'iOS':'Android',showTitle:false)]);
     }else if(page=='more'){
       body=ListView(children:[
         const Text('More',style:TextStyle(fontSize:28,fontWeight:FontWeight.w700)),
@@ -612,7 +631,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
         moreCard(Icons.folder_copy_outlined,'Groups','Organize your servers',()=>navigate('groups')),
         moreCard(Icons.settings_outlined,'Settings','Manage application preferences',()=>navigate('settings')),
         moreCard(Icons.swap_horiz,'Profile transfer','Export and import encrypted profiles',()=>navigate('profile-transfer')),
-        moreCard(Icons.refresh,'Updates','Check for application updates',()=>navigate('updates')),
+        if(!applePhone)moreCard(Icons.refresh,'Updates','Check for application updates',()=>navigate('updates')),
         moreCard(Icons.info_outline,'About','Application information',()=>navigate('about')),
       ]);
     }else{
@@ -671,14 +690,14 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
       decoration:BoxDecoration(gradient:overviewGradient(Theme.of(context).brightness,tint)),padding:const EdgeInsets.symmetric(horizontal:9,vertical:12),
       child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(label,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:11)),Text('$count',style:const TextStyle(fontSize:24,fontWeight:FontWeight.w700))])))));
     return Column(children:[
-      Row(children:[const Icon(Icons.dns_rounded,color:accent),const SizedBox(width:8),const Expanded(child:Text('SERVERBOX',style:TextStyle(fontWeight:FontWeight.w800,letterSpacing:.8))),
+      Row(children:[const Icon(Icons.dns_rounded,color:accent),const SizedBox(width:8),const Expanded(child:Text('RACKBOX',style:TextStyle(fontWeight:FontWeight.w800,letterSpacing:.8))),
         IconButton(tooltip:'Refresh servers',onPressed:loading||refreshing?null:()=>refresh(manual:true),icon:refreshing?const SizedBox.square(dimension:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.refresh)),
         IconButton.filled(tooltip:'Add server',onPressed:loading||error!=null?null:addServer,icon:const Icon(Icons.add)),
       ]),
-      ListenableBuilder(listenable:androidUpdate,builder:(context,_){
+      if(!applePhone)ListenableBuilder(listenable:androidUpdate,builder:(context,_){
         if(androidUpdate.state!='ready'||androidUpdate.version==dismissedUpdate)return const SizedBox.shrink();
         return Card(child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          const Text('A new version of SERVERBOX is ready to install.'),
+          const Text('A new version of RACKBOX is ready to install.'),
           Wrap(spacing:8,children:[TextButton(onPressed:()=>setState(()=>dismissedUpdate=androidUpdate.version),child:const Text('Later')),FilledButton(onPressed:androidUpdate.busy?null:androidUpdate.install,child:const Text('Install'))]),
         ])));
       }),
