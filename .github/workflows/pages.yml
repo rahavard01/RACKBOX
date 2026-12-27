@@ -1,0 +1,27 @@
+name: Support site
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", scripts/site.py, .github/workflows/pages.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - run: |
+          pip install Markdown==3.8.2
+          python scripts/site.py
+      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/deploy-pages@v4
+        id: deploy
+      - run: |
+          for page in support privacy; do
+            curl --retry 4 --retry-all-errors -fsSL "${{ steps.deploy.outputs.page_url }}$page.html" | grep -q 'mailto:Rahavard01@gmail.com'
+          done

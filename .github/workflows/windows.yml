@@ -1,6 +1,7 @@
 name: Windows release
 on:
   push:
+    paths-ignore: ['docs/**', 'scripts/site.py', '.github/workflows/pages.yml', '.github/workflows/android.yml', '.github/workflows/windows.yml']
     branches: [main]
   workflow_dispatch:
 concurrency:
