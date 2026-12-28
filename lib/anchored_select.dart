@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'workspace_style.dart';
 
 class SelectOption<T> {
   const SelectOption(this.value, this.label, {this.icon, this.enabled = true});
@@ -34,14 +35,11 @@ class _AnchoredSelectState<T> extends State<AnchoredSelect<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final surface = dark ? const Color(0xff182230) : Colors.white;
-    final border = dark ? const Color(0xff3b5068) : const Color(0xffc7d5e4);
-    final radius = BorderRadius.circular(12);
-    final selectedColor = dark ? const Color(0xff8acbff) : const Color(0xff1268a8);
+    final style = WorkspaceStyle.of(context);
+    final scheme = style.theme.colorScheme;
+    final selectedColor = style.selected;
     final hasIcons = widget.options.any((option) => option.icon != null && option.icon != Icons.check);
-    final hover = selectedColor.withAlpha(dark ? 18 : 13);
+    final hover = selectedColor.withAlpha(style.dark ? 18 : 13);
 
     return MenuAnchor(
       controller: controller,
@@ -51,14 +49,14 @@ class _AnchoredSelectState<T> extends State<AnchoredSelect<T>> {
       onClose: () { if (mounted) setState(() => opened = false); },
       style: MenuStyle(
         alignment: AlignmentDirectional.bottomStart,
-        backgroundColor: WidgetStatePropertyAll(surface),
+        backgroundColor: WidgetStatePropertyAll(style.surface),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-        shadowColor: WidgetStatePropertyAll(dark ? Colors.black54 : const Color(0x33536c88)),
+        shadowColor: WidgetStatePropertyAll(style.shadow),
         elevation: const WidgetStatePropertyAll(6),
         padding: const WidgetStatePropertyAll(EdgeInsets.zero),
         minimumSize: WidgetStatePropertyAll(Size(widget.width, 0)),
         maximumSize: WidgetStatePropertyAll(Size(widget.width, 300)),
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: border))),
+        shape: WidgetStatePropertyAll(style.menuShape),
       ),
       menuChildren: [
         if (widget.options.isEmpty)
@@ -99,11 +97,11 @@ class _AnchoredSelectState<T> extends State<AnchoredSelect<T>> {
         width: widget.width,
         height: 42,
         child: Material(
-          color: surface,
-          shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: opened ? Color.lerp(border, selectedColor, .45)! : border)),
+          color: style.surface,
+          shape: opened ? style.menuShape.copyWith(side: BorderSide(color: style.activeBorder)) : style.menuShape,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            borderRadius: radius,
+            borderRadius: WorkspaceStyle.radius,
             hoverColor: hover,
             focusColor: hover,
             splashColor: selectedColor.withAlpha(20),

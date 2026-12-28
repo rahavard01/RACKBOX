@@ -522,6 +522,28 @@ void main(){
     expect(closed,2);
   });
 
+  testWidgets('Overview leaves space for the last connection error during a retry', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 850));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final prefs = Preferences()..interval = 60;
+    final server = _PendingPollServer()..error = 'Connection timed out';
+    await tester.pumpWidget(MaterialApp(
+      theme: rackTheme(Brightness.dark),
+      home: Dashboard(preferences: prefs, loadProfiles: () async => [server]),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Connection timed out'), findsOneWidget);
+    final card = tester.getRect(find.byType(ServerCard));
+    final rate = tester.getRect(find.textContaining('↓ ').first);
+    expect(rate.bottom, lessThan(card.bottom));
+    expect(tester.takeException(), isNull);
+    server.finish.complete();
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox.shrink());
+    prefs.dispose();
+  });
+
   testWidgets('profile metadata and removal persist while an SSH poll is pending',(tester)async{
     await tester.binding.setSurfaceSize(const Size(1100,800));
     final prefs=Preferences()..interval=60..groups=['Europe'];

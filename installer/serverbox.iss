@@ -1,6 +1,6 @@
 #define AppName "RACKBOX"
 #ifndef AppVersion
-  #define AppVersion "0.4.1"
+  #define AppVersion "0.4.2"
 #endif
 [Setup]
 AppId={{86D1C4A6-2E4F-45C2-9AE9-6B2D7E91EC57}

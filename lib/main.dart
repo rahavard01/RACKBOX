@@ -6,6 +6,7 @@ import 'package:screen_retriever/screen_retriever.dart';
 import 'preferences.dart';
 import 'device_security.dart';
 import 'anchored_select.dart';
+import 'workspace_style.dart';
 import 'terminal.dart';
 import 'scripts.dart';
 import 'files.dart';
@@ -104,7 +105,7 @@ class WindowChrome extends StatelessWidget {
   );
 }
 
-const appVersion = String.fromEnvironment('SERVERBOX_VERSION', defaultValue: '0.4.1');
+const appVersion = String.fromEnvironment('SERVERBOX_VERSION', defaultValue: '0.4.2');
 bool _healthAcknowledged = false;
 Future<void> acknowledgeHealthyStartup() async {
   if (_healthAcknowledged || !Platform.isWindows ||
@@ -194,7 +195,7 @@ class _RackBoxState extends State<RackBox> with WindowListener {
       // Give Segoe UI equal leading above and below the label, rather than
       // relying on platform-dependent button text line metrics.
       textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.2, leadingDistribution: TextLeadingDistribution.even)),
-      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12)))),
+      shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: WorkspaceStyle.radius)),
       visualDensity: VisualDensity.standard,
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
@@ -206,13 +207,13 @@ class _RackBoxState extends State<RackBox> with WindowListener {
       // Keep compact icon-only controls compact; native titlebar controls
       // retain their explicit Windows-specific square shape and height.
       iconButtonTheme: const IconButtonThemeData(style: ButtonStyle(
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12)))),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: WorkspaceStyle.radius)),
       )),
       appBarTheme:(Platform.isAndroid||applePhone)?AppBarTheme(backgroundColor:dark?const Color(0xff10151f):const Color(0xffedf2f8),surfaceTintColor:Colors.transparent,systemOverlayStyle:SystemUiOverlayStyle(statusBarColor:Colors.transparent,statusBarIconBrightness:dark?Brightness.light:Brightness.dark,statusBarBrightness:dark?Brightness.dark:Brightness.light)):null,
       scaffoldBackgroundColor:dark?const Color(0xff10151f):const Color(0xffedf2f8),fontFamily:Platform.isWindows?'Segoe UI':null,
       cardTheme:CardThemeData(color:dark?const Color(0xff182230):Colors.white,elevation:1,
         shadowColor:dark?const Color(0x334a6a87):const Color(0x28536c88),
-        shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(18),side:BorderSide(color:dark?const Color(0xff426580):const Color(0xffb5c8db),width:1))),
+        shape:RoundedRectangleBorder(borderRadius:WorkspaceStyle.panelRadius,side:BorderSide(color:dark?const Color(0xff426580):const Color(0xffb5c8db),width:1))),
       splashFactory:InkRipple.splashFactory);
   }
   @override
@@ -467,6 +468,8 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
   Future<void> remove(Server s) async {
     if (s.removed || !servers.contains(s)) return;
     final yes = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+      shape: WorkspaceStyle.of(ctx).panelShape,
+      backgroundColor: Theme.of(ctx).scaffoldBackgroundColor,
       title: Text('Remove ${s.name}?'), content: const Text('Only the local saved profile will be removed.'),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
         FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Remove'))]));
@@ -509,8 +512,9 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
     final input=TextEditingController();
     String? error;
     final value=await showDialog<String>(context:context,builder:(ctx)=>StatefulBuilder(builder:(ctx,update)=>AlertDialog(
+      shape:WorkspaceStyle.of(ctx).panelShape,backgroundColor:Theme.of(ctx).scaffoldBackgroundColor,
       title:const Text('New group'),
-      content:SizedBox(width:340,child:TextField(controller:input,autofocus:true,maxLength:60,decoration:InputDecoration(labelText:'Group name',errorText:error,border:OutlineInputBorder(borderRadius:BorderRadius.circular(13))))),
+      content:SizedBox(width:340,child:TextField(controller:input,autofocus:true,maxLength:60,decoration:WorkspaceStyle.of(ctx).field('Group name',errorText:error))),
       actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Cancel')),
         FilledButton(onPressed:(){
           final name=input.text.trim();
@@ -524,7 +528,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
   }
   Future<void> deleteGroup(String name)async{
     if(servers.any((s)=>s.group==name))return;
-    final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:Text('Delete $name?'),content:const Text('Only the empty group will be removed.'),actions:[
+    final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(shape:WorkspaceStyle.of(ctx).panelShape,backgroundColor:Theme.of(ctx).scaffoldBackgroundColor,title:Text('Delete $name?'),content:const Text('Only the empty group will be removed.'),actions:[
       TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),
       FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Delete')),
     ]));
@@ -705,11 +709,10 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
       Row(children:[tile('Total',servers.length,'all',OverviewTint.blue),tile('Online',online,'online',OverviewTint.green),tile('Unreachable',failed,'unreachable',OverviewTint.orange)]),
       const SizedBox(height:8),
       LayoutBuilder(builder:(context,c){
-        final dark=Theme.of(context).brightness==Brightness.dark;
-        final border=Color(dark?0xff3b5068:0xffc7d5e4);
-        final surface=dark?const Color(0xff182230):Colors.white;
+        final style=WorkspaceStyle.of(context);
+        final surface=style.surface;
         final width=(c.maxWidth-8)/2;
-        final outline=OutlineInputBorder(borderRadius:BorderRadius.circular(12),borderSide:BorderSide(color:border));
+        final outline=style.outline(style.border);
         return Row(children:[
           SizedBox(width:width,height:42,child:TextField(controller:serverSearchController,onChanged:(v)=>setState(()=>serverSearch=v),
             style:const TextStyle(fontSize:13,fontWeight:FontWeight.w500),textAlignVertical:TextAlignVertical.center,
@@ -770,9 +773,9 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
           Text(filter=='online'?'Online servers':filter=='unreachable'?'Unreachable servers':'Infrastructure',style:const TextStyle(fontSize:28,fontWeight:FontWeight.w700)),
           const SizedBox(height:4),const Text('Your servers, in one place.',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(color:Colors.grey)),
         ]);
-        final toolbarDark=Theme.of(context).brightness==Brightness.dark;
-        final toolbarSurface=toolbarDark?const Color(0xff182230):Colors.white;
-        final toolbarBorder=toolbarDark?const Color(0xff3b5068):const Color(0xffc7d5e4);
+        final style=WorkspaceStyle.of(context);
+        final toolbarSurface=style.surface;
+        final toolbarBorder=style.border;
         final toolbar=Wrap(spacing:8,runSpacing:8,crossAxisAlignment:WrapCrossAlignment.center,alignment:WrapAlignment.end,children:[
           SizedBox(width:42,height:42,child:Tooltip(message:'Refresh servers',child:OutlinedButton(
             onPressed:loading||refreshing||error!=null||servers.isEmpty?null:()=>unawaited(refresh(manual:true)),
@@ -780,7 +783,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
               padding:const WidgetStatePropertyAll(EdgeInsets.zero),
               backgroundColor:WidgetStatePropertyAll(toolbarSurface),
               side:WidgetStatePropertyAll(BorderSide(color:toolbarBorder)),
-              shape:const WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius:BorderRadius.all(Radius.circular(12)))),
+              shape:const WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius:WorkspaceStyle.radius)),
             ),
             child:refreshing?const SizedBox.square(dimension:17,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.refresh,size:20),
           ))),
@@ -796,9 +799,9 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
               contentPadding:const EdgeInsets.symmetric(horizontal:12,vertical:0),
               suffixIcon:serverSearch.isEmpty?null:IconButton(tooltip:'Clear search',padding:EdgeInsets.zero,icon:const Icon(Icons.close,size:16),onPressed:(){serverSearchController.clear();setState(()=>serverSearch='');}),
               suffixIconConstraints:const BoxConstraints(minWidth:30,minHeight:30),
-              border:OutlineInputBorder(borderRadius:BorderRadius.circular(12)),
-              enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(12),borderSide:BorderSide(color:toolbarBorder)),
-              focusedBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(12),borderSide:BorderSide(color:Color.lerp(Theme.of(context).brightness==Brightness.dark?const Color(0xff3b5068):const Color(0xffc7d5e4),Theme.of(context).brightness==Brightness.dark?const Color(0xff8acbff):const Color(0xff1268a8),.45)!)),
+              border:style.outline(toolbarBorder),
+              enabledBorder:style.outline(toolbarBorder),
+              focusedBorder:style.outline(style.activeBorder),
             ),
           )),
           groupPicker(groups,width:c.maxWidth>=850?170:142),
@@ -822,7 +825,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
           const SizedBox(height:6),Text(servers.isEmpty?'Live Linux metrics over SSH. No agent required.':'Try another search, group or filter.',textAlign:TextAlign.center),
           if(servers.isEmpty)...[const SizedBox(height:12),OutlinedButton(onPressed:addServer,child:const Text('Add a server'))],
         ])):LayoutBuilder(builder:(context,c)=>GridView.builder(
-          gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:c.maxWidth>=1100?3:c.maxWidth>=660?2:1,crossAxisSpacing:14,mainAxisSpacing:14,mainAxisExtent:300.0+math.max(0.0,(MediaQuery.textScalerOf(context).scale(14)-14)*7)+(visible.any((s)=>s.error!=null)?12.0:0.0)),
+          gridDelegate:SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:c.maxWidth>=1100?3:c.maxWidth>=660?2:1,crossAxisSpacing:14,mainAxisSpacing:14,mainAxisExtent:300.0+math.max(0.0,(MediaQuery.textScalerOf(context).scale(14)-14)*7)+(visible.any((s)=>s.error!=null)?32.0:0.0)),
           itemCount:visible.length,itemBuilder:(_,i)=>ServerCard(server:visible[i],onOpen:()=>open(visible[i],0),onTerminal:()=>open(visible[i],1),onEdit:()=>edit(visible[i]),onRemove:()=>remove(visible[i])),
         ))),
     ]);
@@ -862,6 +865,7 @@ class ServerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s=server,m=s.sample;
+    final style=WorkspaceStyle.of(context);
     final dark=Theme.of(context).brightness==Brightness.dark;
     final scheme=Theme.of(context).colorScheme;
     final blue=dark?accent:const Color(0xff268dce);
@@ -872,7 +876,7 @@ class ServerCard extends StatelessWidget {
       color:dark?null:Colors.white,
       surfaceTintColor:Colors.transparent,
       shadowColor:dark?const Color(0x8854b9ff):const Color(0x35536c88),
-      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(18),side:BorderSide(color:dark?const Color(0xff426580):const Color(0xffb8cddd))),
+      shape:RoundedRectangleBorder(borderRadius:WorkspaceStyle.panelRadius,side:BorderSide(color:dark?const Color(0xff426580):const Color(0xffb8cddd))),
       clipBehavior:Clip.antiAlias,
       child:InkWell(onTap:onOpen,child:Container(
         decoration:BoxDecoration(gradient:overviewGradient(Theme.of(context).brightness,m!=null?OverviewTint.blue:OverviewTint.orange)), 
@@ -883,10 +887,24 @@ class ServerCard extends StatelessWidget {
             Expanded(child:Text(s.name,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:17,fontWeight:FontWeight.w700))),
             ServerStatusDot(status:serverConnection(online:m!=null,failed:s.error!=null)),
             if(onTerminal!=null)IconButton(tooltip:'Open terminal',onPressed:onTerminal,icon:const Icon(Icons.terminal,size:18),visualDensity:VisualDensity.compact),
-            PopupMenuButton<String>(enabled:onRemove!=null||onEdit!=null,onSelected:(v){if(v=='edit')onEdit?.call();if(v=='remove')onRemove?.call();},itemBuilder:(_)=>[
-              if(onEdit!=null)const PopupMenuItem(value:'edit',child:Text('Edit profile')),
-              if(onRemove!=null)const PopupMenuItem(value:'remove',child:Text('Remove profile')),
-            ]),
+            PopupMenuButton<String>(
+              enabled: onRemove != null || onEdit != null,
+              shape: style.menuShape,
+              clipBehavior: Clip.antiAlias,
+              menuPadding: EdgeInsets.zero,
+              color: style.surface,
+              surfaceTintColor: Colors.transparent,
+              shadowColor: style.shadow,
+              elevation: 6,
+              onSelected: (v) {
+                if (v == 'edit') onEdit?.call();
+                if (v == 'remove') onRemove?.call();
+              },
+              itemBuilder: (_) => [
+                if (onEdit != null) const PopupMenuItem(value: 'edit', child: Text('Edit profile')),
+                if (onRemove != null) const PopupMenuItem(value: 'remove', child: Text('Remove profile')),
+              ],
+            ),
           ]),
           Row(children:[
             Expanded(child:Text('${s.user}@${s.host}:${s.port}${s.group.isEmpty?'':' • ${s.group}'}',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(color:muted,fontSize:11))),
@@ -991,27 +1009,51 @@ class _AddServerDialogState extends State<AddServerDialog> {
   Widget field(String label, TextEditingController c, {bool secret = false, String? Function(String?)? validate}) =>
     Padding(padding: const EdgeInsets.only(bottom: 12), child: TextFormField(controller: c, obscureText: secret&&!(c==password?showPassword:showPassphrase),
       autocorrect:!secret,enableSuggestions:!secret,
-      decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(),suffixIcon:secret?IconButton(
+      decoration: WorkspaceStyle.of(context).field(label, suffixIcon:secret?IconButton(
         tooltip:(c==password?showPassword:showPassphrase)?'Hide password':'Show password',
         icon:Icon((c==password?showPassword:showPassphrase)?Icons.visibility_off_outlined:Icons.visibility_outlined),
         onPressed:()=>setState((){if(c==password){showPassword=!showPassword;}else{showPassphrase=!showPassphrase;}})):null),
       validator: validate ?? (v) => v == null || v.trim().isEmpty ? 'Required' : null));
   @override
-  Widget build(BuildContext context) => AlertDialog(title: const Text('Connect a server'),
-    content: SizedBox(width: 410, child: Form(key: form, child: SingleChildScrollView(child: Column(children: [
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.existing == null ? 'Connect a server' : 'Edit profile'),
+    shape: WorkspaceStyle.of(context).panelShape,
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+    content: SizedBox(width: 410, child: Form(key: form, child: SingleChildScrollView(
+      padding: const EdgeInsets.only(top: 8), child: Column(children: [
       field('Display name', name), field('Host / IP address', host),
       field('SSH port', port, validate: (v) { final n = int.tryParse(v ?? ''); return n == null || n < 1 || n > 65535 ? 'Invalid port' : null; }),
       field('Username', user),
-      Padding(padding:const EdgeInsets.only(bottom:12),child:Row(children:[const Expanded(child:Text('Group (optional)')),AnchoredSelect<String>(label:group.text.isEmpty?'No group':group.text,width:205,icon:Icons.folder_outlined,
-        options:[for(final g in {'',...widget.groups,group.text})SelectOption(g,g.isEmpty?'No group':g,icon:g==group.text?Icons.check:Icons.folder_outlined)],
-        onSelected:(v)=>setState(()=>group.text=v))])),
-
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: LayoutBuilder(builder: (context, constraints) {
+          const label = Text('Group (optional)');
+          final stacked = constraints.maxWidth < 350 || MediaQuery.textScalerOf(context).scale(14) > 16;
+          final picker = AnchoredSelect<String>(
+            label: group.text.isEmpty ? 'No group' : group.text,
+            width: stacked ? constraints.maxWidth : 205,
+            icon: Icons.folder_outlined,
+            options: [
+              for (final g in {'', ...widget.groups, group.text})
+                SelectOption(g, g.isEmpty ? 'No group' : g, icon: g == group.text ? Icons.check : Icons.folder_outlined),
+            ],
+            onSelected: (v) => setState(() => group.text = v),
+          );
+          if (stacked) {
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              label, const SizedBox(height: 8), picker,
+            ]);
+          }
+          return Row(children: [const Expanded(child: label), picker]);
+        }),
+      ),
       SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('SSH private key authentication'), value: keyAuth, onChanged: (v) => setState(() => keyAuth = v)),
       if (keyAuth) ...[
-        TextFormField(controller: key, minLines: 4, maxLines: 6, decoration: const InputDecoration(labelText: 'Private key (PEM / OpenSSH)', border: OutlineInputBorder()), validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null),
+        TextFormField(controller: key, minLines: 4, maxLines: 6, decoration: WorkspaceStyle.of(context).field('Private key (PEM / OpenSSH)'), validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null),
         const SizedBox(height: 12), field('Key passphrase (optional)', passphrase, secret: true, validate: (_) => null),
       ] else field('Password', password, secret: true),
-      const Text('Credentials are stored locally using secure storage.', style: TextStyle(fontSize: 12, color: Colors.grey)),
+      Text('Credentials are stored locally using secure storage.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
     ])))),
     actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
       FilledButton(onPressed: () {
